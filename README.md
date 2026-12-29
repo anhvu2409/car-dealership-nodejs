@@ -28,13 +28,30 @@ Nếu hai giao diện đã build và các thư viện đã cài, lần sau chỉ
 
 1. Khách vào [kho xe](http://localhost:9999/inventory) chọn một xe, mở ảnh lớn, xem chi phí và nhấn **Đăng ký lái thử**. Khi chọn ngày, chỉ các giờ trống theo giờ Việt Nam còn hiện. Lịch có hiệu lực sau khi nhân viên xác nhận.
 2. Đăng nhập khách rồi xem một xe, nhấn **Nhận thông báo giảm giá**. Mở [hồ sơ](http://localhost:9999/profile) để xem lịch sử, thay ảnh, xem thông báo và lượt giữ xe. Mục **Thêm** có chợ xe và chat. Bài đăng và đánh giá cần được duyệt. Điện thoại trên tin bán sẽ hiển thị công khai.
-3. Đăng nhập quản trị. Mở **Vận hành → Hồ sơ xe và VIN** để bổ sung thông số, ảnh, kết quả kiểm tra và nhập từng xe. Từ VIN đầu tiên, kho của mẫu đó được kiểm soát theo từng xe. Chỉ nhập VIN thật trong kho thật. Mẫu đánh dấu tham khảo không nhận cọc. Khi bán qua đơn hàng, cập nhật trạng thái đơn để xuất kho, tránh xuất trực tiếp lần nữa.
-4. **Vận hành → Nội dung** cho phép thêm chi nhánh, liên kết bản đồ, liên hệ Zalo hoặc Messenger, banner, tin tức, hãng và phí từng khu vực. Tên hãng cần trùng với tên trong Kho xe. Với chi phí lăn bánh, nhập hai số cách nhau bằng dấu phẩy, lần lượt là tỷ lệ phần trăm và tổng phí khác bằng đồng. Các ước tính chỉ dùng để tham khảo.
-5. **Vận hành** còn có lịch hẹn, chăm sóc khách, chat, duyệt bài, giữ xe, mã giảm giá, nhật ký và nhân viên. Mã giảm giá hiện giảm số tiền cố định, dùng nhiều lần đến hết ngày được chọn hoặc đến khi tắt. Trang tổng quan có bộ lọc thời gian, tải Excel tất cả đơn và in qua trình duyệt để lưu PDF.
+3. Đăng nhập quản trị. Mở **Kho xe → Hồ sơ xe và VIN** để bổ sung thông số, ảnh, kết quả kiểm tra và nhập từng xe. Từ VIN đầu tiên, kho của mẫu đó được kiểm soát theo từng xe. Chỉ nhập VIN thật trong kho thật. Mẫu đánh dấu tham khảo không nhận cọc. Khi bán qua đơn hàng, cập nhật trạng thái đơn để xuất kho, tránh xuất trực tiếp lần nữa.
+4. **Quản lý → Nội dung** cho phép thêm chi nhánh, liên kết bản đồ, liên hệ Zalo hoặc Messenger, banner, tin tức, hãng và phí từng khu vực. Tên hãng cần trùng với tên trong Kho xe. Với chi phí lăn bánh, nhập hai số cách nhau bằng dấu phẩy, lần lượt là tỷ lệ phần trăm và tổng phí khác bằng đồng. Các ước tính chỉ dùng để tham khảo.
+5. **Thanh bên** còn có lịch hẹn, chăm sóc khách, chat, duyệt bài, giữ xe, mã giảm giá, nhật ký và nhân viên. Mã giảm giá hiện giảm số tiền cố định, dùng nhiều lần đến hết ngày được chọn hoặc đến khi tắt. Trang tổng quan có bộ lọc thời gian, tải Excel các đơn trong kỳ và in qua trình duyệt để lưu PDF.
 
-### Trợ lý Hỏi TPV
+### Liên hệ mua xe, tin xe cũ và phí sàn
 
-Nút **Hỏi TPV** ở góc dưới bên phải dành cho cả khách chưa đăng nhập. Thử hỏi “SUV dưới 1 tỷ”, “Xe 7 chỗ” hoặc “Đặt lịch lái thử”. Nút Gặp nhân viên mở luồng chat riêng và không chuyển tiếp hội thoại với trợ lý.
+- Từ thẻ xe, trang chi tiết hoặc giỏ hàng, chọn **Liên hệ mua xe** và gửi tên, số điện thoại. Không cần đăng nhập. Đại lý nhận yêu cầu tại **Khách hàng → Yêu cầu** cùng tên xe và giá khi gửi. Đây là yêu cầu gọi lại. Đặt đơn và giữ xe vẫn cần tài khoản.
+- [Mua xe cũ](http://localhost:9999/market) cho phép tìm theo tên xe, khu vực và giá tối đa. Người mua có thể gọi số công khai trên tin đã duyệt. Giao dịch mua bán do hai bên thỏa thuận trực tiếp.
+- [Đăng bán xe](http://localhost:9999/market?post=1) cần tài khoản đã kích hoạt và đồng ý trả phí sàn 2% khi bán thành công. Tin đăng phải qua **Quản lý → Duyệt bài**. Quản trị viên có thể cấp vai trò **Kiểm duyệt viên** trong **Nhân viên** để chỉ duyệt, từ chối hoặc ẩn tin.
+- Sau khi bán, người đăng mở **Tin của tôi → Báo đã bán** và nhập giá chốt thực tế. Tin ngừng hiển thị. Phí 2% làm tròn đến đồng gần nhất, trừ vào phần người bán nhận. Quản lý hoặc quản trị viên kiểm tra, yêu cầu sửa giá nếu cần, và xác nhận trong **Chờ thu phí** sau khi đã thu tiền ngoài hệ thống. Phần mềm chỉ ghi nhận khoản phí, không tự trích tiền. Tổng quan tách phí đã thu trong kỳ và khoản còn chờ khỏi doanh thu đại lý.
+- **Kho xe → Danh sách xe** cho phép chọn một xe, nhập giá gốc và mức giảm nguyên từ 0 đến 99%, sau đó nhấn **Cập nhật**. Nhập 0 để gỡ giảm giá. Giá đã giảm áp dụng cho xe trong kho, bao gồm ước tính, lịch sử giá và đặt hàng. Mã giảm giá hợp lệ tiếp tục áp dụng trên tổng đơn sau giảm.
+
+### Giao diện và dữ liệu xe
+
+- Chọn biểu tượng trăng hoặc mặt trời để chuyển sáng tối. Nút EN hoặc VI đổi ngôn ngữ và tải lại trang. Hãy lưu biểu mẫu đang sửa trước khi đổi. Trình duyệt nhớ tùy chọn riêng theo địa chỉ và cổng. Nội dung do đại lý và khách hàng đăng được giữ nguyên.
+- Mở **Xem chi tiết** để xem mô tả, thông số, giá, chi phí và đánh giá. Dấu * chỉ cấu hình tham khảo có liên kết đến nguồn của hãng. Tệp `server/utils/vehicleReferences.json` được tra theo tên mẫu. Tại **Kho xe → Hồ sơ xe và VIN**, nhập thông tin thực tế và mô tả cho mỗi ngôn ngữ để thay thế thông tin tham khảo.
+- Thêm ảnh vào album rồi dùng **Bảng màu ngoại thất** để liên kết từng màu với ảnh đúng xe. Khách chọn màu trong trang xe hoặc lúc xác nhận đơn. Màu là nguyện vọng của khách. Nhân viên cần xác nhận màu thực tế trong kho.
+- Khi cập nhật giá qua Admin, hệ thống lưu các lần thay đổi. Trang xe có biểu đồ từ lần thay đổi đầu tiên. Xe cũ chưa có mốc thời gian chỉ hiện giá đã ghi nhận. Để giữ lịch sử chính xác, hãy cập nhật giá qua Admin.
+- Mở [so sánh](http://localhost:9999/compare), chọn hai hoặc ba xe và bật **Chỉ xem khác biệt**. Chỉ số được tô màu khi đủ dữ liệu và có chênh lệch. Các chỉ số so sánh theo từng hàng, không phải điểm tổng hợp.
+- **Tổng quan** hiển thị số đơn, doanh thu, cơ cấu kho, yêu cầu, lịch lái thử và trạng thái đơn. Chọn kỳ 7, 30, 90 hoặc 365 ngày. Doanh thu tính theo ngày đặt với đơn đã giao và ngày xuất kho với xe bán trực tiếp. Số VIN trống và hàng chờ phản ánh hiện tại.
+
+### TPV AI – Chuyên viên tư vấn ô tô
+
+Nút **TPV AI** ở góc dưới bên phải dành cho cả khách chưa đăng nhập. Thử hỏi “Xe gia đình 5 người dưới 900 triệu”, sau đó hỏi “So sánh các xe trên”. Mở liên kết so sánh nhanh để xem các mẫu được gợi ý mà vẫn giữ danh sách cá nhân. Nút Gặp nhân viên mở luồng chat riêng và không chuyển tiếp hội thoại với trợ lý.
 
 - Khi chưa có khóa, chế độ Tra cứu nội bộ dùng dữ liệu xe công khai từ MongoDB và hướng dẫn sử dụng website. Không cần trả phí OpenAI cho chế độ này.
 - Muốn dùng [GPT-5.6 Luna](https://developers.openai.com/api/docs/models/gpt-5.6-luna), tạo khóa trong [OpenAI Platform](https://platform.openai.com/api-keys) thuộc dự án có quyền truy cập model. Chỉ điền vào dòng `OPENAI_API_KEY=` trong `server/.env`. Lưu tệp rồi đóng và mở lại khung chat. Nếu đã đặt biến môi trường ở cấp tiến trình, biến đó được ưu tiên và cần khởi động lại sau khi thay đổi. Không đưa khóa vào React hay Git.

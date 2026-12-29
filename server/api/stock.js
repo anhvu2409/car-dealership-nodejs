@@ -6,20 +6,84 @@ const { check, number, text, wrap, oid } = require('./common');
 const { decodePhoto } = require('../utils/vehicle');
 const payments = require('../utils/payments');
 
+router.get(
+  '/customer/products/:id/prices',
+  wrap(async (req, res) => {
+    const car = await Product.findById(oid(req.params.id)).select('price +priceLog').lean();
+    check(car, 'Xe không tồn tại.', 404);
+    const points = car.priceLog || [];
+    if (points.at(-1)?.price !== car.price) points.push({ at: null, price: car.price });
+    res.set('Cache-Control', 'no-store').json(points);
+  }),
+);
 router.patch(
   '/admin/specs/:id',
   wrap(async (req, res) => {
-    const { year, km, condition } = req.body;
-    const fields = {};
-    for (const key of ['engine', 'transmission', 'drivetrain', 'color', 'inspection']) {
-      fields[key] = text(req.body[key], key === 'inspection' ? 2500 : 100, true);
+    const body = req.body,
+      fields = {};
+    for (const key of [
+      'engine',
+      'transmission',
+      'drivetrain',
+      'color',
+      'origin',
+      'dimensions',
+      'inspection',
+      'description',
+      'descriptionEn',
+      'equipment',
+      'safety',
+      'warranty',
+    ]) {
+      if (key in body)
+        fields[key] = text(
+          body[key],
+          ['engine', 'transmission', 'drivetrain', 'color', 'origin', 'dimensions'].includes(key)
+            ? 100
+            : 2500,
+          true,
+        );
     }
-    check(['new', 'used', ''].includes(condition));
-    fields.condition = condition;
-    fields.year = year ? number(year, 1950, new Date().getFullYear() + 1) : null;
-    fields.km = km !== '' && km != null ? number(km, 0, 5000000) : null;
-    const car = await Product.findByIdAndUpdate(oid(req.params.id), fields, { new: true });
-    check(car, 'Xe không tồn tại.', 404);
+    if ('condition' in body) {
+      check(['new', 'used', ''].includes(body.condition));
+      fields.condition = body.condition;
+    }
+    for (const [key, min, max] of [
+      ['year', 1950, new Date().getFullYear() + 1],
+      ['km', 0, 5000000],
+      ['power', 1, 5000],
+      ['torque', 1, 20000],
+      ['clearance', 1, 2000],
+      ['trunk', 1, 10000],
+    ]) {
+      if (key in body)
+        fields[key] = body[key] === '' || body[key] == null ? null : number(body[key], min, max);
+    }
+    if ('consumption' in body) {
+      const value = body.consumption;
+      check(
+        value === '' ||
+          value == null ||
+          (['number', 'string'].includes(typeof value) && Number(value) > 0 && Number(value) < 200),
+      );
+      fields.consumption = value === '' || value == null ? null : Number(value);
+    }
+    const filter = { _id: oid(req.params.id) };
+    if ('paints' in body) {
+      check(Array.isArray(body.paints) && body.paints.length <= 16);
+      fields.paints = body.paints.map((p) => {
+        check(p && typeof p.hex === 'string' && /^#[0-9a-f]{6}$/i.test(p.hex));
+        return { name: text(p.name, 50), hex: p.hex, photo: p.photo ? oid(p.photo) : undefined };
+      });
+      check(
+        new Set(fields.paints.map((p) => p.name.toLowerCase())).size === fields.paints.length,
+        'Tên màu bị trùng.',
+      );
+      const photos = fields.paints.map((p) => p.photo).filter(Boolean);
+      if (photos.length) filter.gallery = { $all: photos };
+    }
+    const car = await Product.findOneAndUpdate(filter, fields, { new: true, runValidators: true });
+    check(car, 'Xe hoặc ảnh không tồn tại.', 404);
     res.json(car);
   }),
 );
@@ -48,6 +112,11 @@ router.delete(
     await Product.db.transaction(async (session) => {
       const image = await Image.findByIdAndDelete(oid(req.params.id), { session });
       check(image, 'Không tìm thấy ảnh.', 404);
+      await Product.updateOne(
+        { _id: image.product, 'paints.photo': image._id },
+        { $unset: { 'paints.$[p].photo': 1 } },
+        { session, arrayFilters: [{ 'p.photo': image._id }] },
+      );
       await Product.updateOne({ _id: image.product }, { $pull: { gallery: image._id } }, { session });
     });
     res.json({ success: true });

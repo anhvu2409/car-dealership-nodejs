@@ -1,0 +1,37 @@
+.tpv-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid #8796a845;
+  border-radius: 12px;
+  padding: 3px;
+  color: inherit;
+}
+.tpv-display button,
+.tp-header .tpv-display button {
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 0;
+  min-width: 32px;
+  height: 31px;
+  color: inherit;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+.tpv-display button:hover {
+  background: #8699b226;
+}
+@media (max-width: 560px) {
+  .tpv-display button,
+  .tp-header .tpv-display button {
+    min-width: 27px;
+    height: 29px;
+  }
+  .tpv-display {
+    gap: 0;
+    padding: 1px;
+  }
+}

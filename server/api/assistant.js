@@ -44,7 +44,14 @@ router.post(
     );
     inFlight++;
     try {
-      res.json(await assistant.answer(question, ids, req.body.localOnly === true));
+      res.json(
+        await assistant.answer(
+          question,
+          ids,
+          req.body.localOnly === true,
+          req.body.lang === 'en' || (req.body.lang == null && req.english),
+        ),
+      );
     } finally {
       inFlight--;
     }

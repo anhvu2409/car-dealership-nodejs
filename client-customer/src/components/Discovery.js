@@ -1,3 +1,4 @@
+import { tr } from './Display';
 import { Link } from 'react-router-dom';
 import { useSite } from './Portal';
 import { bodyName, useShowroom } from './Showroom';
@@ -27,13 +28,13 @@ export function Discovery() {
   return (
     <section className="tp-section">
       <div className="tp-heading">
-        <h2>Tìm xe theo nhu cầu</h2>
-        <Link to="/market">Chợ xe cộng đồng →</Link>
+        <h2>{tr('Tìm xe theo nhu cầu', 'Find a car that fits')}</h2>
+        <Link to="/market">{tr('Mua xe cũ →', 'Browse used cars →')}</Link>
       </div>
       <div className="chips">
         {[500, 700, 1000, 1500].map((n) => (
           <Link key={n} to={'/inventory?max=' + n * 1000000}>
-            Đến {n.toLocaleString('vi-VN')} triệu
+            {tr('Đến', 'Up to')} {n.toLocaleString('vi-VN')} {tr('triệu', 'million')}
           </Link>
         ))}
       </div>
@@ -46,7 +47,7 @@ export function Discovery() {
       </div>
       {!!suggested.length && (
         <>
-          <h2>Gợi ý từ xe đã lưu và đã xem</h2>
+          <h2>{tr('Gợi ý từ xe đã lưu và đã xem', 'Based on your saved and recently viewed cars')}</h2>
           <VehicleGrid vehicles={suggested} />
         </>
       )}
@@ -62,7 +63,7 @@ export function News() {
     <>
       {!!brands.length && (
         <section className="tp-section">
-          <h2>Hãng xe</h2>
+          <h2>{tr('Hãng xe', 'Brands')}</h2>
           <div className="post-list">
             {brands.map((b) => (
               <article key={b._id}>
@@ -77,7 +78,7 @@ export function News() {
       )}
       {!!reviews?.length && (
         <section className="tp-section">
-          <h2>Góc trải nghiệm</h2>
+          <h2>{tr('Góc trải nghiệm', 'Stories')}</h2>
           <div className="post-list">
             {reviews.map((r) => (
               <article key={r._id}>
@@ -93,14 +94,14 @@ export function News() {
       )}
       {!!articles.length && (
         <section className="tp-section">
-          <h2>Tin từ đại lý</h2>
+          <h2>{tr('Tin từ đại lý', 'Dealer news')}</h2>
           <div className="post-list">
             {articles.map((c) => (
               <article key={c._id}>
                 {c.image && <img src={c.image} alt="" />}
                 <h3>{c.title}</h3>
                 <p>{c.body}</p>
-                {c.link && <a href={c.link}>Đọc thêm →</a>}
+                {c.link && <a href={c.link}>{tr('Đọc thêm →', 'Read more →')}</a>}
               </article>
             ))}
           </div>
