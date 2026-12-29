@@ -1,0 +1,179 @@
+{
+  "Bentley Bentayga": {
+    "engine": "3.0 V6 TFSI Hybrid",
+    "transmission": "8AT",
+    "power": 456,
+    "torque": 700,
+    "vi": "Bentayga Hybrid kết hợp máy V6 với mô-tơ điện và hệ dẫn động bốn bánh. Khi xem xe, hãy kiểm tra lịch sử bảo dưỡng và khả năng sạc tại nhà.",
+    "en": "The Bentayga Hybrid pairs a V6 with an electric motor and all-wheel drive. Check service records and home charging options.",
+    "source": "https://cdn.bentleymotors.com/downloads/en/brochure/global/bentayga/26MY_Bentayga_CustomerBook_%28June%29%28English%29.pdf#page=63"
+  },
+  "Toyota Corolla Cross HEV": {
+    "engine": "1.8 HEV",
+    "transmission": "E-CVT",
+    "dimensions": "4460 × 1825 × 1620",
+    "vi": "Một lựa chọn cho gia đình đi làm trong phố và đi chơi cuối tuần. Khi lái thử, hãy chú ý độ êm lúc xe chuyển giữa mô-tơ điện và động cơ xăng.",
+    "en": "A family crossover for weekday commutes and weekend trips. Try the transition between electric and petrol power on a test drive.",
+    "source": "https://www.toyota.com.vn/tin-tuc/thong-tin-bo-tro/thong-so-toyota-corolla-cross-45346"
+  },
+  "Mazda CX-5": {
+    "engine": "Skyactiv-G 2.0L",
+    "transmission": "6AT",
+    "power": 154,
+    "dimensions": "4590 × 1845 × 1680",
+    "vi": "CX-5 dành cho người cần gầm cao nhưng chỉ dùng hai hàng ghế. Hãy thử xếp hành lý thường mang theo để đánh giá không gian phía sau.",
+    "en": "The CX-5 suits drivers who want a raised seating position with two rows. Bring your usual luggage to check how it fits.",
+    "source": "https://mazdamotors.vn/vehicles/mazda-cx-5/grades"
+  },
+  "Honda Civic RS": {
+    "engine": "1.5L VTEC Turbo",
+    "transmission": "CVT",
+    "power": 176,
+    "torque": 240,
+    "vi": "Bản RS máy xăng kết hợp động cơ tăng áp và hộp số vô cấp. Hãy thử phản hồi chân ga khi nhập làn và tầm nhìn từ vị trí lái.",
+    "en": "The petrol RS combines a turbocharged engine with a CVT. Test its throttle response when merging and check visibility from the driving seat.",
+    "source": "https://www.honda.com.vn/o-to/san-pham/honda-civic/index.html"
+  },
+  "Toyota Hilux Pro 2.8 AT": {
+    "engine": "2.8L Diesel",
+    "transmission": "6AT",
+    "power": 201,
+    "dimensions": "5320 × 1855 × 1815",
+    "clearance": 312,
+    "vi": "Thùng hàng tách biệt giúp chở dụng cụ và hành lý ngoài khoang khách. Nên đo chiều dài chỗ đỗ trước khi chọn chiếc bán tải này.",
+    "en": "A separate bed keeps work gear out of the cabin. Check the length of your parking space before choosing this pickup.",
+    "source": "https://www.toyota.com.vn/thong-so-ky-thuat?gradeId=1595&modelId=322"
+  },
+  "Honda BR-V": {
+    "engine": "1.5L DOHC i-VTEC",
+    "transmission": "CVT",
+    "power": 119,
+    "torque": 145,
+    "dimensions": "4490 × 1780 × 1685",
+    "vi": "BR-V phù hợp khi thường xuyên đưa đón nhiều người. Hãy thử lối vào hàng ghế cuối và diện tích để đồ khi đủ bảy chỗ.",
+    "en": "The BR-V is useful for regular school runs and group trips. Check third-row access and luggage space with all seven seats in use.",
+    "source": "https://www.honda.com.vn/o-to/san-pham/honda-brv/index.html"
+  },
+  "Toyota Camry HEV Luxury": {
+    "engine": "2.5L HEV",
+    "transmission": "E-CVT",
+    "dimensions": "4920 × 1840 × 1445",
+    "vi": "Camry HEV Luxury là sedan hybrid cho người thường xuyên đi công tác. Nên trải nghiệm cả vị trí lái và hàng ghế sau trên cùng một tuyến đường.",
+    "en": "The Camry HEV Luxury is a hybrid saloon for business trips. Try the same route from both the driving seat and the rear row.",
+    "source": "https://www.toyota.com.vn/tin-tuc/thong-tin-bo-tro/toyota-5-cho-45660"
+  },
+  "Mazda CX-30": {
+    "engine": "Skyactiv-G 2.0L",
+    "transmission": "6AT",
+    "power": 153,
+    "torque": 200,
+    "dimensions": "4395 × 1795 × 1540",
+    "clearance": 175,
+    "vi": "CX-30 có thân xe ngắn hơn CX-5, đáng cân nhắc khi chỗ đỗ hạn chế. Hãy kiểm tra khoảng để chân sau khi chỉnh ghế lái.",
+    "en": "With a shorter body than the CX-5, this crossover is worth considering for tight parking. Check rear legroom after adjusting the front seat.",
+    "source": "https://mazdamotors.vn/vehicles/mazda-cx-30/grades"
+  },
+  "Toyota Wigo G": {
+    "engine": "1.2L",
+    "transmission": "D-CVT",
+    "power": 87,
+    "torque": 113,
+    "dimensions": "3760 × 1665 × 1515",
+    "vi": "Thân xe hatchback gọn và cửa hậu mở lên phù hợp với các chuyến đi trong phố. Thử quay đầu và lùi vào ô đỗ để đánh giá độ linh hoạt.",
+    "en": "A compact hatchback with a liftgate for city errands. Try a U-turn and reverse parking to assess manoeuvrability.",
+    "source": "https://www.toyota.com.vn/tin-tuc/thong-tin-bo-tro/toyota-wigo-tra-gop-45113"
+  },
+  "Mazda CX-8": {
+    "engine": "Skyactiv-G 2.5L",
+    "power": 188,
+    "dimensions": "4900 × 1840 × 1730",
+    "vi": "Ba hàng ghế phù hợp cho gia đình thường đi xa. Hãy thử gập hàng cuối và kiểm tra tầm nhìn khi lùi xe.",
+    "en": "Three rows suit family road trips. Try folding the rear seats and checking visibility when reversing.",
+    "source": "https://mazdamotors.vn/media/ejmavdre/brochure-mazda-cx-8.pdf#page=7"
+  },
+  "Toyota Yaris Cross HEV": {
+    "engine": "1.5L HEV",
+    "transmission": "CVT",
+    "dimensions": "4310 × 1770 × 1655",
+    "clearance": 210,
+    "vi": "Yaris Cross HEV là lựa chọn gầm cao dành cho hành trình đô thị. Hãy đối chiếu chiều rộng xe với lối vào gara và thử qua các đoạn dốc.",
+    "en": "A high-riding hybrid for urban use. Compare its width with your garage entrance and test it on ramps.",
+    "source": "https://www.toyota.com.vn/thong-so-ky-thuat?gradeId=1943&modelId=502"
+  },
+  "Honda City": {
+    "engine": "1.5L DOHC i-VTEC",
+    "transmission": "CVT",
+    "power": 119,
+    "torque": 145,
+    "vi": "City kết hợp khoang hành lý riêng với năm vị trí ngồi. Nên thử độ êm khi đi phố và khả năng quan sát ở giao lộ.",
+    "en": "The City combines a separate boot with seating for five. Try it on city streets and check visibility at junctions.",
+    "source": "https://www.honda.com.vn/o-to/san-pham/honda-city/index.html"
+  },
+  "Toyota Innova Cross 2.0 HEV": {
+    "engine": "2.0L HEV",
+    "transmission": "E-CVT",
+    "dimensions": "4755 × 1850 × 1790",
+    "vi": "Innova Cross HEV hướng tới gia đình cần bảy chỗ và hệ truyền động hybrid. Khi xem xe, hãy thử lối đi giữa các hàng ghế và cách sắp xếp hành lý.",
+    "en": "The Innova Cross HEV pairs seven seats with a hybrid powertrain. Check access between rows and try your usual luggage layout.",
+    "source": "https://www.toyota.com.vn/thong-so-ky-thuat?gradeId=1940&modelId=501"
+  },
+  "Mazda3 Sedan": {
+    "engine": "Skyactiv-G 1.5L",
+    "transmission": "6AT",
+    "power": 110,
+    "torque": 146,
+    "dimensions": "4660 × 1795 × 1440",
+    "clearance": 145,
+    "vi": "Thân sedan và hộp số tự động sáu cấp phù hợp nhu cầu đi làm hằng ngày. Nên kiểm tra khoảng đầu hàng sau và độ mở cốp.",
+    "en": "A saloon with a six-speed automatic for the daily commute. Check rear headroom and the size of the boot opening.",
+    "source": "https://mazdamotors.vn/media/2kqjrfac/e-brochure-mazda3-sedan-v3-27.pdf#page=8"
+  },
+  "Honda CR-V": {
+    "engine": "1.5L VTEC Turbo",
+    "transmission": "CVT",
+    "power": 188,
+    "torque": 240,
+    "vi": "Phiên bản máy xăng bảy chỗ thích hợp cho những chuyến đi nhiều người. Hãy xác nhận cấu hình dẫn động và bố trí hàng ghế cuối của bản đang xem.",
+    "en": "The seven-seat petrol version suits group travel. Confirm the drivetrain and rear seating layout of the exact trim.",
+    "source": "https://www.honda.com.vn/o-to/san-pham/honda-crv/"
+  },
+  "Toyota Vios 1.5G CVT": {
+    "engine": "1.5L",
+    "transmission": "CVT",
+    "power": 106,
+    "dimensions": "4425 × 1730 × 1475",
+    "clearance": 133,
+    "vi": "Vios G là sedan năm chỗ với hộp số vô cấp. Khi đi thử, hãy chú ý độ mượt ở tốc độ thấp và khoảng sáng khi lên dốc gara.",
+    "en": "The Vios G is a five-seat saloon with a CVT. Try it at low speeds and check clearance on your garage ramp.",
+    "source": "https://www.toyota.com.vn/thong-so-ky-thuat?gradeId=532&modelId=318"
+  },
+  "Honda HR-V": {
+    "engine": "1.5L DOHC i-VTEC",
+    "transmission": "CVT",
+    "power": 119,
+    "vi": "HR-V bản xăng phù hợp người thích dáng crossover cho lịch trình đi phố. Nên thử điều chỉnh ghế và xếp đồ dài trước khi quyết định.",
+    "en": "The petrol HR-V is a crossover for city driving. Check seat adjustments and try loading longer items.",
+    "source": "https://www.honda.com.vn/o-to/san-pham/honda-hrv/index.html"
+  },
+  "Toyota Fortuner 2.7 AT": {
+    "engine": "2.7L",
+    "transmission": "6AT",
+    "power": 164,
+    "dimensions": "4795 × 1855 × 1835",
+    "clearance": 279,
+    "vi": "Fortuner máy xăng có bảy chỗ và hộp số tự động sáu cấp. Hãy xác nhận phiên bản một cầu hay hai cầu theo cung đường thường đi.",
+    "en": "The petrol Fortuner has seven seats and a six-speed automatic. Check which drivetrain suits your routes and confirm the trim.",
+    "source": "https://www.toyota.com.vn/thong-so-ky-thuat?gradeId=1050&modelId=319"
+  },
+  "Mazda2 Sedan": {
+    "engine": "Skyactiv-G 1.5L",
+    "transmission": "6AT",
+    "power": 110,
+    "torque": 144,
+    "dimensions": "4340 × 1695 × 1470",
+    "clearance": 140,
+    "vi": "Mazda2 Sedan có bề ngang gọn, phù hợp lối đỗ hẹp. Nếu thường chở đủ năm người, hãy thử chiều rộng thực tế của hàng ghế sau.",
+    "en": "A relatively narrow saloon for tight parking. Check rear bench space if you often travel with five people.",
+    "source": "https://mazdamotors.vn/media/24kjf2f1/brochure-mazda2-sedan.pdf#page=2"
+  }
+}
