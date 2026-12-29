@@ -26,11 +26,14 @@ export default function Footer() {
         <div>
           <b>{tr('Khám phá', 'Explore')}</b>
           <Link to="/inventory">{tr('Mua ô tô', 'Buy a car')}</Link>
+          <Link to="/parts">{tr('Phụ tùng', 'Parts')}</Link>
+          <Link to="/news">{tr('Tin tức & bài viết', 'News & guides')}</Link>
           <Link to="/sell">{tr('Bán ô tô', 'Sell a car')}</Link>
           <Link to="/exchange">{tr('Đổi xe', 'Trade in')}</Link>
         </div>
         <div>
           <b>{tr('Hỗ trợ', 'Support')}</b>
+          <Link to="/services">{tr('Sửa chữa & nâng cấp', 'Repairs & upgrades')}</Link>
           <Link to="/drive">{tr('Đăng ký lái thử', 'Book a test drive')}</Link>
           <Link to="/consult">{tr('Tư vấn chọn xe', 'Car advice')}</Link>
           <Link to="/compare">{tr('So sánh xe', 'Compare cars')}</Link>

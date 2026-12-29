@@ -54,9 +54,8 @@ export function Discovery() {
     </section>
   );
 }
-export function News() {
+export function Brands() {
   const { content } = useSite();
-  const articles = content.filter((c) => c.kind === 'news');
   const brands = content.filter((c) => c.kind === 'brand' && (c.country || c.models));
   return (
     <>
@@ -75,21 +74,6 @@ export function News() {
           </div>
         </section>
       )}
-      {!!articles.length && (
-        <section className="tp-section">
-          <h2>{tr('Tin từ đại lý', 'Dealer news')}</h2>
-          <div className="post-list">
-            {articles.map((c) => (
-              <article key={c._id}>
-                {c.image && <img src={c.image} alt="" />}
-                <h3>{c.title}</h3>
-                <p>{c.body}</p>
-                {c.link && <a href={c.link}>{tr('Đọc thêm →', 'Read more →')}</a>}
-              </article>
-            ))}
-          </div>
-        </section>
-      )}{' '}
     </>
   );
 }

@@ -1,7 +1,8 @@
 import { WhyTPV, CustomerReviews } from './HomeTrust';
 import { tr } from './Display';
 import { useSite } from './Portal';
-import { Discovery, News } from './Discovery';
+import { Discovery, Brands } from './Discovery';
+import { WorkshopLinks, LatestArticles } from './Workshop';
 import useInventory from '../utils/useInventory';
 import axios from 'axios';
 import { useState, useEffect } from 'react';
@@ -259,9 +260,11 @@ export default function Home() {
             <VehicleGrid vehicles={popular} />
           </section>
         )}
+        <WorkshopLinks />
         <WhyTPV />
         <Discovery />
-        <News />
+        <Brands />
+        <LatestArticles />
         <CustomerReviews />
         <section className="tp-faq">
           <h2>{tr('Câu hỏi thường gặp', 'Frequently asked questions')}</h2>

@@ -40,6 +40,15 @@ Nếu hai giao diện đã build và các thư viện đã cài, lần sau chỉ
 - Sau khi bán, người đăng mở **Tin của tôi → Báo đã bán** và nhập giá chốt thực tế. Tin ngừng hiển thị. Phí 2% làm tròn đến đồng gần nhất, trừ vào phần người bán nhận. Quản lý hoặc quản trị viên kiểm tra, yêu cầu sửa giá nếu cần, và xác nhận trong **Chờ thu phí** sau khi đã thu tiền ngoài hệ thống. Phần mềm chỉ ghi nhận khoản phí, không tự trích tiền. Tổng quan tách phí đã thu trong kỳ và khoản còn chờ khỏi doanh thu đại lý.
 - **Kho xe → Danh sách xe** cho phép chọn một xe, nhập giá gốc và mức giảm nguyên từ 0 đến 99%, sau đó nhấn **Cập nhật**. Nhập 0 để gỡ giảm giá. Giá đã giảm áp dụng cho xe trong kho, bao gồm ước tính, lịch sử giá và đặt hàng. Mã giảm giá hợp lệ tiếp tục áp dụng trên tổng đơn sau giảm.
 
+### Phụ tùng, lịch xưởng và bài viết
+
+- [Phụ tùng](http://localhost:9999/parts) hỗ trợ tìm kiếm không dấu, mã hàng, lọc nhóm và gửi yêu cầu báo giá theo xe và số lượng. Đây là yêu cầu liên hệ, chưa có thanh toán hoặc trừ kho.
+- [Dịch vụ](http://localhost:9999/services) cho phép chọn hạng mục, ngày, chi nhánh và giờ tiếp nhận theo giờ Việt Nam. Một chi nhánh nhận một lịch xưởng mỗi khung giờ, độc lập với lịch lái thử. Lịch cần được nhân viên xác nhận. Đóng yêu cầu để giải phóng khung giờ.
+- Khách có thể gửi yêu cầu mà không đăng nhập. Hãy lưu mã sau khi gửi. Lịch sử trong **Yêu cầu của tôi** chỉ hiển thị các yêu cầu gửi lúc đăng nhập.
+- [Tin tức](http://localhost:9999/news) có trang đọc riêng và liên kết nguồn nếu có. Ba bài đầu danh sách xuất hiện ở trang chủ.
+- Vào **Quản lý → Nội dung** để đăng hoặc sửa từng mục, thêm ảnh, giá tham khảo, mã hàng và bản dịch. Bỏ trống giá để nhận yêu cầu báo giá. Nhân viên xử lý ở **Khách hàng → Yêu cầu** và **Lịch hẹn**.
+- Dữ liệu minh họa nằm trong `server/api/libraryDefaults.js`. Chỉnh sửa hoặc ẩn mục mẫu sẽ lưu thay đổi vào collection `contents`. Không cần chạy lại lệnh khởi tạo MongoDB. Kiểm tra các hạng mục xưởng thực sự cung cấp trước khi mở nhận lịch công khai.
+
 ### Xem ngoại thất 360°
 
 - Mở xe mẫu Mazda CX-5 và chọn **Xem 360°** trên ảnh. Dùng chuột, vuốt ngang, nhấn ← → hoặc kéo thanh trượt. Xe tự xoay khi tải xong nếu thiết bị không bật chế độ giảm chuyển động. Nhấn Esc để đóng.

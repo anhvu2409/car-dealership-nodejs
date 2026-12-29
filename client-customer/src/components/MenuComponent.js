@@ -46,8 +46,11 @@ export default function Menu() {
         <nav className={'tp-nav' + (open ? ' opened' : '')} aria-label={tr('Điều hướng', 'Navigation')}>
           <Link to="/inventory">{tr('Mua xe', 'Buy')}</Link>
           <Link to="/market">{tr('Mua xe cũ', 'Used cars')}</Link>
-          <Link to="/sell">{tr('Bán xe', 'Sell')}</Link>
-          <Link to="/exchange">{tr('Trao đổi', 'Trade in')}</Link>
+          <Link className="ws-compact" to="/sell">{tr('Bán xe', 'Sell')}</Link>
+          <Link className="ws-collapse" to="/exchange">{tr('Trao đổi', 'Trade in')}</Link>
+          <Link to="/parts">{tr('Phụ tùng', 'Parts')}</Link>
+          <Link to="/services">{tr('Dịch vụ', 'Services')}</Link>
+          <Link className="ws-compact" to="/news">{tr('Tin tức', 'News')}</Link>
           <Link className="mobile-auth" to={token ? '/profile' : '/login'}>
             {token ? tr('Tài khoản', 'Profile') : tr('Đăng nhập', 'Sign in')}
           </Link>
@@ -57,6 +60,9 @@ export default function Menu() {
             </button>
             {more && (
               <div className="tp-pop">
+                <Link className="ws-overflow ws-compact" to="/sell">{tr('Bán xe', 'Sell')}</Link>
+                <Link className="ws-overflow ws-collapse" to="/exchange">{tr('Trao đổi', 'Trade in')}</Link>
+                <Link className="ws-overflow ws-compact" to="/news">{tr('Tin tức', 'News')}</Link>
                 <Link to="/market?post=1">{tr('Đăng bán xe cũ', 'List a used car')}</Link>
                 <Link to="/chat">{tr('Chat trực tuyến', 'Live chat')}</Link>
                 <Link to="/drive">{tr('Đăng ký lái thử', 'Book a test drive')}</Link>

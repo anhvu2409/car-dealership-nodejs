@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import MyContext from '../contexts/MyContext';
 
 const typeNames = {
+  part: tr('Báo giá phụ tùng', 'Parts quote'),
+  service: tr('Hẹn xưởng', 'Workshop appointment'),
   drive: tr('Lái thử', 'Test drive'),
   exchange: tr('Trao đổi xe', 'Trade-in'),
   sell: tr('Bán xe', 'Sell'),
@@ -49,8 +51,8 @@ export default function MyInquiries() {
       </div>
       <p>
         {tr(
-          'Lịch sử 100 yêu cầu gần nhất gửi khi đăng nhập. Ngày lái thử cần được đại lý xác nhận.',
-          'Last 100 requests sent while signed in. Test drives require dealer confirmation.',
+          'Lịch sử 100 yêu cầu gần nhất gửi khi đăng nhập. Lịch hẹn cần được đại lý xác nhận.',
+          'Last 100 requests sent while signed in. Appointments require dealer confirmation.',
         )}
       </p>
       {error ? (
@@ -74,7 +76,7 @@ export default function MyInquiries() {
                 <th>{tr('Mã', 'ID')}</th>
                 <th>{tr('Ngày gửi', 'Submitted')}</th>
                 <th>{tr('Dịch vụ', 'Service')}</th>
-                <th>{tr('Xe', 'Car')}</th>
+                <th>{tr('Chi tiết', 'Details')}</th>
                 <th>{tr('Ngày mong muốn', 'Preferred date')}</th>
                 <th>{tr('Trạng thái', 'Status')}</th>
               </tr>
@@ -85,7 +87,7 @@ export default function MyInquiries() {
                   <td>{row.reference.slice(0, 8).toUpperCase()}</td>
                   <td>{new Date(row.createdAt).toLocaleDateString('vi-VN')}</td>
                   <td>{typeNames[row.type]}</td>
-                  <td>{[row.vehicle, row.target?.name].filter(Boolean).join(' → ') || '—'}</td>
+                  <td>{[row.vehicle, row.target?.name].filter(Boolean).join(' → ') || '—'}{row.quantity && ' × ' + row.quantity}</td>
                   <td>
                     {row.preferredDate?.split('-').reverse().join('/') || '—'} {row.slot} {row.branch}
                   </td>

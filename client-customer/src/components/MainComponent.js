@@ -6,6 +6,7 @@ import MyInquiries from './MyInquiries';
 import React, { Component } from 'react';
 import MyContext from '../contexts/MyContext';
 import Menu from './MenuComponent';
+import Workshop from './Workshop';
 import Home from './HomeComponent';
 import { Routes, Route, Navigate, Link } from 'react-router-dom';
 import Showroom from './Showroom';
@@ -33,6 +34,9 @@ class Main extends Component {
             <Routes>
               <Route path="/forgot" element={<Reset />} />
               <Route path="/market" element={<Market />} />
+              <Route path="/parts/:id?" element={<Workshop kind="part" />} />
+              <Route path="/services/:id?" element={<Workshop kind="service" />} />
+              <Route path="/news/:id?" element={<Workshop kind="news" />} />
               <Route
                 path="/chat"
                 element={

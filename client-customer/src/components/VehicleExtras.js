@@ -212,16 +212,16 @@ export function Fees({ price }) {
     </section>
   );
 }
-export function Slots({ today }) {
+export function Slots({ today, service = false }) {
   const [date, set] = useState(''),
     [branch, select] = useState('');
   const { data, error, reload } = useData(
-    date ? 'slots?date=' + date + '&branch=' + encodeURIComponent(branch) : null,
+    date ? 'slots?date=' + date + '&branch=' + encodeURIComponent(branch) + (service ? '&type=service' : '') : null,
   );
   return (
     <>
       <label className="wide">
-        {tr('Ngày muốn lái thử *', 'Preferred test drive date *')}
+        {service ? tr('Ngày đến xưởng *', 'Workshop date *') : tr('Ngày muốn lái thử *', 'Preferred test drive date *')}
         <input name="preferredDate" type="date" min={today} onChange={(e) => set(e.target.value)} required />
       </label>
       <label>
