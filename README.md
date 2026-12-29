@@ -1,36 +1,57 @@
-# Car Dealership
+# TPV Auto · Website bán xe và quản lý đại lý
 
-A full-stack web application for managing a car dealership, including customer-facing storefront and an admin dashboard.
+TPV Auto kết nối khách đang tìm ô tô với nhân viên đại lý. Khách xem xe, so sánh giá, hẹn lái thử hoặc đặt xe. Nhân viên dùng trang quản trị để nhận yêu cầu, trả lời khách, kiểm tra kho và cập nhật đơn. Ví dụ, khi khách bấm **Liên hệ mua xe**, kết quả là một yêu cầu để nhân viên gọi lại. Khi khách đăng nhập và xác nhận đặt xe từ giỏ hàng, kết quả là một đơn hàng có giá và thông tin liên hệ tại thời điểm đặt.
 
----
+## Ba phần của hệ thống
 
-## TPV Auto · Hướng dẫn chạy và thử bản mới
+| Phần | Công nghệ | Vai trò |
+| --- | --- | --- |
+| [Giao diện khách hàng](client-customer/src/components/MainComponent.js) | React 19, React Router, Axios, Bootstrap và CSS | Hiển thị showroom và hồ sơ khách. React Router chọn màn hình theo URL. Axios gửi yêu cầu HTTP đến backend. |
+| [Giao diện quản trị](client-admin/src/components) | React, React Router, Axios | Ứng dụng riêng tại `/admin/`. Nhân viên xử lý công việc theo quyền, từ trả lời tin nhắn đến quản lý VIN và đơn hàng. |
+| [Backend](server/app.js) | Node.js, Express 4, Mongoose 8 | Nhận yêu cầu tại `/api/customer` và `/api/admin`, kiểm tra dữ liệu và quyền, thực hiện nghiệp vụ rồi trả kết quả cho giao diện. |
+| [Cơ sở dữ liệu](server/DATABASE.md) | MongoDB | Lưu dữ liệu dùng chung cho hai giao diện. Mongoose định nghĩa cấu trúc dữ liệu và giúp backend đọc, ghi theo từng collection. |
 
-Dùng Node.js 22 và MongoDB Atlas hoặc MongoDB replica set. Các thao tác đặt hàng, giữ xe và đặt lịch có dùng giao dịch. Giữ cấu hình kết nối trong `server/.env`. Tệp này chỉ ở máy của bạn.
+**Ví dụ một tin nhắn đi qua cả ba phần.** Khách mở TPV AI, chọn **Gặp nhân viên**, đăng nhập nếu cần rồi gửi tin. Pop-up gọi `POST /api/customer/chat`. Backend xác định khách từ phiên đăng nhập và ghi vào collection `messages`. Nhân viên mở mục Tin nhắn trong Admin để trả lời. Khi pop-up đang mở và tab đang hiển thị, giao diện khách kiểm tra tin mới mỗi 5 giây. Nút **Tin nhắn** trong hồ sơ cũng mở pop-up. [Giao diện chat](client-customer/src/components/Assistant.js) · [API hội thoại](server/api/community.js)
 
-Khi cài mới, mở PowerShell tại thư mục chứa README này, chạy lần lượt các lệnh sau.
+## Những việc mỗi người có thể làm
+
+| Người dùng | Công việc chính |
+| --- | --- |
+| Khách xem xe | Lọc kho theo hãng, giá và thông số. Xem ảnh, màu, lịch sử giá, ảnh 360° với xe có bộ ảnh phù hợp. So sánh tối đa ba xe, ước tính trả góp, gửi yêu cầu mua xe hoặc đăng ký lái thử. |
+| Khách có tài khoản | Quản lý giỏ, đặt xe, theo dõi yêu cầu, giữ xe đủ điều kiện, nhận thông báo và nhắn với đại lý. Khách đã kích hoạt tài khoản có thể đăng bán xe cũ. |
+| Nhân viên và kiểm duyệt viên | Nhân viên tư vấn xử lý yêu cầu, lịch và tin nhắn. Kiểm duyệt viên xét tin đăng trước khi tin xuất hiện ở chợ xe cũ. |
+| Quản trị viên | Quản lý xe, VIN, giá và ưu đãi, đơn hàng, tài khoản, bài viết, phụ tùng và dịch vụ. Dashboard tổng hợp hoạt động theo kỳ và hỗ trợ xuất Excel. |
+
+## Những quy tắc quan trọng khi đọc mã
+
+- **Mẫu xe và chiếc xe cụ thể.** Một mục trong `products` mô tả mẫu xe đang bán. Khi đại lý nhập từng chiếc, mỗi VIN có một bản ghi trong `units` liên kết với mẫu đó. Với mẫu quản lý theo VIN, backend phải giữ đủ số chiếc khi tạo đơn. Giao thành công sẽ xuất kho, hủy đơn sẽ giải phóng VIN. MongoDB replica set hỗ trợ giao dịch để các thay đổi liên quan cùng thành công hoặc cùng được hủy. [Xử lý kho](server/api/stock.js)
+- **Giỏ hàng và giá chốt.** Giỏ lưu xe và số lượng. Backend lấy giá từ kho khi xử lý đơn. Đơn lưu lại giá tại thời điểm đặt để việc chỉnh giá sau này vẫn cho phép tra cứu giao dịch cũ. [Mô hình dữ liệu](server/DATABASE.md)
+- **Kho đại lý và chợ xe cũ.** Xe của đại lý đi qua quy trình kho và đơn hàng. Xe cá nhân đi qua đăng tin, kiểm duyệt, báo đã bán và đối soát. Ví dụ, nếu người bán báo giá chốt 500 triệu đồng, phí sàn 2% là 10 triệu đồng và phần người bán nhận là 490 triệu đồng. Nhân viên ghi nhận khi đã thu phí.
+- **Tư vấn AI và tư vấn viên.** TPV AI tra cứu kho công khai và có thể dùng dịch vụ AI khi backend được cấu hình. Hội thoại với nhân viên có lịch sử riêng gắn với tài khoản. Khóa API được cấu hình ở server. [API trợ lý](server/api/assistant.js)
+- **Đăng nhập và phân quyền.** Backend dùng bcrypt để xử lý mật khẩu và JWT để nhận diện phiên đăng nhập. Khi cần hiểu ai được phép sửa kho hay xử lý tin nhắn, hãy xem kiểm tra quyền của endpoint tương ứng. Menu Admin chỉ là phần người dùng nhìn thấy.
+
+## Chạy trên máy
+
+Dùng Node.js 22 và MongoDB Atlas hoặc MongoDB chạy dưới dạng replica set. Trên máy đã cấu hình dự án, dùng lại `server/.env`. Khi cài trên máy mới, tạo tệp này với `MONGODB_URI` trỏ tới database của đại lý và `JWT_SECRET`. Dự án dùng tên database `tpv_auto`. Nếu URI chỉ chứa hostname của cluster, đặt thêm `DB_DATABASE`. Xem cấu hình kết nối trong [hướng dẫn MongoDB](server/DATABASE.md).
+
+Từ thư mục chứa README, chạy các lệnh sau trong PowerShell cho lần cài đầu tiên.
 
 ```powershell
-Set-Location client-customer
-npm.cmd ci
-npm.cmd run build
-Set-Location ../client-admin
-npm.cmd ci
-npm.cmd run build
-Set-Location ../server
-npm.cmd ci
-npm.cmd start
+npm.cmd --prefix client-customer ci
+npm.cmd --prefix client-admin ci
+npm.cmd --prefix server ci
+npm.cmd --prefix client-customer run build
+npm.cmd --prefix client-admin run build
+npm.cmd --prefix server start
 ```
 
-Nếu hai giao diện đã build và các thư viện đã cài, lần sau chỉ cần mở PowerShell tại `server` và chạy `npm.cmd start`. Mặc định truy cập [trang khách](http://localhost:9999/home) và [quản trị](http://localhost:9999/admin/). Khi chỉnh React, có thể chạy thêm `npm.cmd start` trong từng client. Cổng phụ thuộc vào máy. Đừng chạy thêm backend nếu cổng đã được sử dụng.
+Express phục vụ cả hai bản build. Mở [trang khách](http://localhost:9999/home) hoặc [trang quản trị](http://localhost:9999/admin/). Lần sau chỉ cần lệnh cuối để khởi động. Sau khi sửa React, chạy lại lệnh build của giao diện vừa sửa. Để xem thay đổi khi đang viết mã, chạy `npm.cmd start` trong thư mục client tương ứng ở terminal riêng và giữ backend chạy ở cổng 9999.
 
-### Kiểm tra theo vai trò
+## Đi theo một chức năng trong mã nguồn
 
-1. Khách vào [kho xe](http://localhost:9999/inventory) chọn một xe, mở ảnh lớn, xem chi phí và nhấn **Đăng ký lái thử**. Khi chọn ngày, chỉ các giờ trống theo giờ Việt Nam còn hiện. Lịch có hiệu lực sau khi nhân viên xác nhận.
-2. Đăng nhập khách rồi xem một xe, nhấn **Nhận thông báo giảm giá**. Mở [hồ sơ](http://localhost:9999/profile) để xem lịch sử, thay ảnh, xem thông báo và lượt giữ xe. Mục **Thêm** có chợ xe và chat. Bài đăng và đánh giá cần được duyệt. Điện thoại trên tin bán sẽ hiển thị công khai.
-3. Đăng nhập quản trị. Mở **Kho xe → Hồ sơ xe và VIN** để bổ sung thông số, ảnh, kết quả kiểm tra và nhập từng xe. Từ VIN đầu tiên, kho của mẫu đó được kiểm soát theo từng xe. Chỉ nhập VIN thật trong kho thật. Mẫu đánh dấu tham khảo không nhận cọc. Khi bán qua đơn hàng, cập nhật trạng thái đơn để xuất kho, tránh xuất trực tiếp lần nữa.
-4. **Quản lý → Nội dung** cho phép thêm chi nhánh, liên kết bản đồ, liên hệ Zalo hoặc Messenger, banner, tin tức, hãng và phí từng khu vực. Tên hãng cần trùng với tên trong Kho xe. Với chi phí lăn bánh, nhập hai số cách nhau bằng dấu phẩy, lần lượt là tỷ lệ phần trăm và tổng phí khác bằng đồng. Các ước tính chỉ dùng để tham khảo.
-5. **Thanh bên** còn có lịch hẹn, chăm sóc khách, chat, duyệt bài, giữ xe, mã giảm giá, nhật ký và nhân viên. Mã giảm giá hiện giảm số tiền cố định, dùng nhiều lần đến hết ngày được chọn hoặc đến khi tắt. Trang tổng quan có bộ lọc thời gian, tải Excel các đơn trong kỳ và in qua trình duyệt để lưu PDF.
+Hãy bắt đầu bằng nút **Liên hệ mua xe**. Mở [VehicleGrid.js](client-customer/src/components/VehicleGrid.js) để xem khách bắt đầu từ thẻ xe thế nào, rồi mở [Inquiry.js](client-customer/src/components/Inquiry.js) để xem biểu mẫu gửi dữ liệu gì. Sang [inquiries.js](server/api/inquiries.js) để theo dõi cách backend tiếp nhận yêu cầu. Cuối cùng, mở mục **Yêu cầu** trong Admin để xem công việc nhân viên nhận được. Cách đọc này cũng áp dụng cho phụ tùng, dịch vụ và bài viết qua [giao diện danh mục](client-customer/src/components/Workshop.js) và [API danh mục](server/api/library.js).
+
+## Hướng dẫn sử dụng theo chức năng
 
 ### Liên hệ mua xe, tin xe cũ và phí sàn
 
@@ -81,162 +102,6 @@ Nút **TPV AI** ở góc dưới bên phải dành cho cả khách chưa đăng 
 - Giữ xe tại quầy mặc định 15 phút, mức cọc mặc định 5.000.000 đồng, có thể đặt `HOLD_AMOUNT` trong server. Nhân viên chỉ xác nhận sau khi thực nhận. Hết hạn tự giải phóng theo thời gian truy vấn kho. Giữ xe và đặt hàng qua giỏ là hai quy trình độc lập.
 - **Chỉ thử thanh toán trên database thử nghiệm**. Cổng [VNPay](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html) và [MoMo](https://developers.momo.vn/v3/docs/payment/api/wallet/onetime/) chỉ trỏ đến sandbox. Đặt `PAYMENT_ORIGIN` bằng tên miền HTTPS công khai không có dấu / cuối. VNPay cần `VNP_TMN`, `VNP_SECRET` và IPN GET `/api/payments/vnpay`. MoMo cần `MOMO_PARTNER`, `MOMO_KEY`, `MOMO_SECRET` và IPN POST `/api/payments/momo`. QR chứa liên kết mở trang thử nghiệm. Kết quả chỉ cập nhật qua IPN có chữ ký khớp số tiền. Thanh toán muộn chuyển sang đối soát thủ công. Chưa có hoàn tiền tự động. Không dùng khóa production.
 - Khởi động lại backend khi thay đổi cấu hình. Xem [chi tiết MongoDB](server/DATABASE.md). Chạy `npm.cmd test` trong server để thử bằng replica set tạm, hoặc `npm.cmd test -- --watchAll=false --runInBand` trong từng client.
-
-## Project Structure
-
-```
-car-dealership/
-├── server/          # Backend - Node.js + Express + MongoDB
-├── client-customer/ # Frontend dành cho khách hàng
-└── client-admin/    # Frontend dành cho quản trị viên
-```
-
----
-
-## ⚙️ Tech Stack
-
-| Layer     | Technology                     |
-|-----------|-------------------------------|
-| Backend   | Node.js, Express.js            |
-| Database  | MongoDB, Mongoose              |
-| Auth      | JWT (JSON Web Token)           |
-| Email     | NodeMailer                     |
-| Frontend  | React.js                       |
-
----
-
-## Getting Started
-
-Chạy backend trước, mỗi ứng dụng trong một terminal riêng. Backend mặc định dùng
-cổng **9999**; cả hai frontend chuyển yêu cầu `/api` tới `http://127.0.0.1:9999`.
-Không trỏ proxy tới cổng của frontend vì có thể tạo vòng lặp gây lỗi HTTP 431.
-
-Trên PowerShell, dùng `npm.cmd` thay cho `npm` nếu gặp lỗi execution policy.
-Để giữ địa chỉ admin ở `http://localhost:3001/admin`, chạy trong `client-admin`:
-
-```powershell
-$env:PORT = '3001'
-npm.cmd start
-```
-
-Sau khi đổi proxy trong `package.json`, dừng frontend bằng `Ctrl+C` rồi chạy lại.
-
-### Chạy showroom và quản trị chung một cổng
-
-Từ thư mục chứa README này, sau khi đã cài dependencies và cấu hình `server/.env`, chạy:
-
-```powershell
-npm.cmd --prefix client-customer run build
-npm.cmd --prefix client-admin run build
-npm.cmd --prefix server start
-```
-
-Mở [showroom](http://localhost:9999/) hoặc [trang quản trị](http://localhost:9999/admin).
-Nếu backend cũ đang chạy, dừng nó trước khi khởi động phiên bản mới.
-Đơn đặt xe lưu thông tin liên hệ và có trạng thái Pending để đại lý xác nhận.
-Chức năng đăng ký cần cấu hình gửi email để khách nhận mã kích hoạt.
-
-### Mua, bán và đổi ô tô
-
-Ở trang chủ, chọn hãng hoặc nhập tên xe. Trang `/inventory` cho phép lọc hãng, kiểu dáng, nhiên liệu, số chỗ và giá tối đa. Khi chưa đăng nhập, danh sách yêu thích và so sánh được lưu trên trình duyệt. Khi đăng nhập, website hợp nhất chúng với tài khoản trên MongoDB. Chọn tối đa 3 xe để xem cạnh nhau tại `/compare`. Công cụ trả góp trên trang xe tính tiền trả đều theo tháng với lãi suất cố định do người dùng nhập.
-
-Khách có thể gửi yêu cầu tại `/sell`, `/exchange`, `/drive` và `/consult`. Dữ liệu lưu tại collection `inquiries`. Nhân viên đăng nhập và mở `/admin/inquiries` để gọi lại, hẹn giờ hoặc đóng yêu cầu. Ngày lái thử do khách đề xuất cần được nhân viên xác nhận. Nút tư vấn mở biểu mẫu liên hệ, không gửi tin nhắn ra ngoài.
-
-Ảnh banner từ [Mazda Việt Nam](https://mazdamotors.vn/), biểu tượng hãng từ [Simple Icons](https://simpleicons.org/), phông Be Vietnam Pro kèm giấy phép tại `client-customer/public/auto/OFL.txt`. Kiểm tra quyền sử dụng ảnh và logo trước khi phát hành thương mại.
-
-Khách đã đăng nhập xem trạng thái yêu cầu ở [Yêu cầu của tôi](http://localhost:9999/requests). Yêu cầu gửi khi chưa đăng nhập chỉ hiển thị trong quản trị. Xem [cấu trúc MongoDB, API và cách kiểm thử](server/DATABASE.md).
-
-### Kho xe TPV Auto
-
-Database của showroom là `tpv_auto`. Trong `server/.env`, đặt `DB_DATABASE=tpv_auto` nếu URI chỉ trỏ tới cụm Atlas. Nếu URI có sẵn tên database, phần đường dẫn trong URI được ưu tiên. Khi đổi database, khởi động lại backend và đăng nhập lại.
-
-Bộ dữ liệu ban đầu gồm 18 xe mẫu. Giá là số nguyên theo VNĐ, chỉ để minh họa. Trong trang quản trị, cập nhật giá, ảnh, hãng, nhiên liệu và số chỗ theo xe thực tế rồi bỏ chọn **Sample listing**. Ảnh minh họa lấy từ [Toyota Việt Nam](https://www.toyota.com.vn/danh-sach-xe), [Honda Việt Nam](https://www.honda.com.vn/o-to) và [Mazda Việt Nam](https://mazdamotors.vn/). Danh sách và nguồn ảnh nằm ở `server/scripts/showroom.json`.
-
-Lệnh chuyển dữ liệu chỉ dùng một lần với cụm Atlas có hai database nguồn `shoppingOnline` và `test`. Không cần chạy khi khởi động web. Để kiểm tra trước, chạy `npm.cmd --prefix server run showroom:init`. Thêm `-- --apply` để khởi tạo `tpv_auto` khi đích trống. Lệnh lấy quản trị viên từ `shoppingOnline` và khách đã kích hoạt từ cả hai nguồn, bỏ qua mã kích hoạt, đơn hàng và giỏ cũ. Nếu có tài khoản trùng hoặc database đích đã có dữ liệu, lệnh sẽ dừng. Dữ liệu nguồn được giữ nguyên. Khi khởi tạo từ đầu, chạy bước chuyển sang phiên bản 2 trong `server/DATABASE.md` sau khi nhập dữ liệu và trước khi mở backend.
-
-### Đưa xe đầu tiên vào showroom
-
-Nếu database chưa có quản trị viên, chạy `npm.cmd --prefix server run admin:create` trong terminal. Nhập tên đăng nhập, mật khẩu và xác nhận tên database. Lệnh chỉ tạo quản trị viên đầu tiên khi bạn chọn `y`. Tài khoản MongoDB Atlas và tài khoản quản trị showroom dùng để đăng nhập hai hệ thống riêng.
-
-Đăng nhập `/admin`, mở **Categories** để tạo danh mục, sau đó mở **Product** để thêm tên xe, giá VNĐ, danh mục và ảnh. Xe sẽ xuất hiện trong **Inventory**. Khách có thể đặt xe sau khi kích hoạt tài khoản qua email. Đại lý mở **Orders → View** để xem mã đơn và số liên hệ, rồi cập nhật trạng thái đơn.
-
-### 1. Clone repository
-
-```bash
-git clone https://github.com/anhvu2409/car-dealership.git
-cd car-dealership
-```
-
-### 2. Cài đặt & chạy Server
-
-```bash
-cd server
-npm install
-npm start
-```
-
-### 3. Cài đặt & chạy Client Customer
-
-```bash
-cd client-customer
-npm install
-npm start
-```
-
-### 4. Cài đặt & chạy Client Admin
-
-```bash
-cd client-admin
-npm install
-npm start
-```
-
----
-
-## Biến môi trường (Environment Variables)
-
-Sao chép `server/.env.example` thành `server/.env`, rồi điền thông tin kết nối
-MongoDB thật. File `.env` được Git bỏ qua. Có thể dùng URI đầy đủ:
-
-```env
-PORT=9999
-MONGODB_URI=mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/DATABASE
-```
-
-Thay các phần USER, PASSWORD, CLUSTER và DATABASE bằng thông tin của bạn;
-các ký tự đặc biệt trong tên đăng nhập/mật khẩu của URI cần được mã hóa URL.
-Nếu URI Atlas chỉ có địa chỉ cluster (ví dụ kết thúc bằng `/?retryWrites=true`),
-backend sẽ dùng `DB_DATABASE`. Nếu cả hai đều thiếu tên database, backend sẽ dừng và báo lỗi.
-Hoặc để `MONGODB_URI` trống và điền đủ `DB_SERVER`, `DB_DATABASE`, `DB_USER`,
-`DB_PASS` trong `.env`. Với cách này, `DB_SERVER` chỉ là hostname của cluster
-và tên đăng nhập/mật khẩu được nhập nguyên bản, mã nguồn sẽ mã hóa giúp bạn.
-Điền thêm `JWT_SECRET` để dùng chức năng đăng nhập; cấu hình email khi cần gửi thư.
-Khởi động lại backend sau khi thay đổi `.env`.
-Nếu đổi cổng backend, cần đổi proxy của cả hai frontend cho khớp.
-
----
-
-### Kiểm tra Gmail gửi thư kích hoạt
-
-Bật xác minh hai bước cho tài khoản gửi, tạo [mật khẩu ứng dụng Google](https://myaccount.google.com/apppasswords) và đặt `EMAIL_USER` cùng `EMAIL_PASS` của tài khoản đó trong `server/.env`. Chạy `npm.cmd --prefix server run email:check` để kiểm tra SMTP mà không gửi thư. Backend đọc lại cấu hình email từ file khi gửi thư. Nếu đã đặt biến email trong terminal, biến đó được ưu tiên.
-
-Nếu đăng ký trước đó bị gián đoạn khi gửi thư, nhập lại đúng tên đăng nhập, email và mật khẩu tại `/register` để gửi lại mã. Mở `/activate` và nhập Customer ID cùng Activation token từ thư.
-
-## Tính năng
-
-### Khách hàng
-- Xem danh sách xe
-- Tìm kiếm theo tên, duyệt theo danh mục, lọc giá tối đa và sắp xếp theo giá tại `/inventory`
-- Đăng ký / Đăng nhập tài khoản
-- Giỏ hàng, đặt hàng và theo dõi trạng thái đơn
-
-### Quản trị viên
-- Quản lý danh sách xe (thêm, sửa, xóa)
-- Quản lý đơn hàng
-- Quản lý tài khoản khách hàng
-- Xem doanh thu của các đơn đã giao trong mục Orders
-
----
 
 ## 👥 Thành viên nhóm
 
