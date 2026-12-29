@@ -60,6 +60,13 @@ module.exports = {
     'Content',
     {
       kind: String,
+      topic: String,
+      topicEn: String,
+      titleEn: String,
+      bodyEn: String,
+      price: Number,
+      sku: String,
+      art: String,
       country: String,
       models: String,
       title: String,

@@ -7,14 +7,16 @@ const { Product } = require('../models/Models');
 
 const { Content, notify } = require('../models/Market');
 const { wrap, check } = require('./common');
+const library = require('./library');
 const slots = ['08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
-async function schedule(date, branch) {
+async function schedule(date, branch, type) {
   check(typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date));
   const configured = await Content.distinct('title', { kind: 'branch', visible: true });
   const branches = configured.length ? configured : ['TPV Auto'];
   const selected = branch || branches[0];
   check(branches.includes(selected), 'Hãy chọn lại chi nhánh.');
   const booked = await Inquiry.distinct('slot', {
+    type: type === 'service' ? 'service' : 'drive',
     branch: selected,
     preferredDate: date,
     slotKey: { $exists: true },
@@ -27,7 +29,7 @@ async function schedule(date, branch) {
     ),
   };
 }
-const types = ['sell', 'exchange', 'drive', 'consult', 'buy'];
+const types = ['sell', 'exchange', 'drive', 'consult', 'buy', 'part', 'service'];
 const statuses = ['new', 'contacted', 'scheduled', 'closed'];
 const schema = new mongoose.Schema(
   {
@@ -38,6 +40,7 @@ const schema = new mongoose.Schema(
     phone: { type: String, required: true },
     customerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer' },
     vehicle: String,
+    quantity: Number,
     year: Number,
     km: Number,
     target: { id: mongoose.Schema.Types.ObjectId, name: String, price: Number },
@@ -77,7 +80,16 @@ function validate(body) {
       return null;
     Object.assign(request, { vehicle, year, km });
   }
-  if (type === 'drive') {
+  if (type === 'part' || type === 'service') {
+    const vehicle = clean(body.vehicle, 120);
+    if (!vehicle || !mongoose.isObjectIdOrHexString(targetId)) return null;
+    request.vehicle = vehicle;
+    if (type === 'part') {
+      if (!Number.isInteger(body.quantity) || body.quantity < 1 || body.quantity > 99) return null;
+      request.quantity = body.quantity;
+    } else if (!clean(body.slot, 5) || !clean(body.branch, 120)) return null;
+  }
+  if (type === 'drive' || type === 'service') {
     const date = new Date(preferredDate);
     const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
     if (isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== preferredDate || preferredDate < today)
@@ -95,7 +107,7 @@ function validate(body) {
 const router = express.Router();
 router.get(
   '/customer/slots',
-  wrap(async (req, res) => res.json(await schedule(req.query.date, req.query.branch))),
+  wrap(async (req, res) => res.json(await schedule(req.query.date, req.query.branch, req.query.type))),
 );
 const optionalLogin = (req, res, next) =>
   req.headers.authorization ? verifyCustomer(req, res, next) : next();
@@ -111,7 +123,7 @@ const Gate = mongoose.model('InquiryGate', gateSchema, 'inquiry_limits');
 router.get('/customer/inquiries', verifyCustomer, async (req, res) => {
   try {
     const items = await Inquiry.find({ customerId: req.customer._id })
-      .select('type status reference target vehicle preferredDate slot branch createdAt updatedAt')
+      .select('type status reference target vehicle quantity preferredDate slot branch createdAt updatedAt')
       .sort({ createdAt: -1 })
       .limit(100)
       .lean();
@@ -126,15 +138,19 @@ router.post('/customer/inquiries', optionalLogin, async (req, res) => {
     return res.status(400).json({ message: 'Kiểm tra thông tin xe, ngày hẹn và số điện thoại Việt Nam.' });
   if (req.customer) data.customerId = req.customer._id;
   try {
-    if (data.type === 'drive' && (req.body.slot || req.body.branch)) {
-      const options = await schedule(data.preferredDate, req.body.branch);
+    if (data.type === 'service' || (data.type === 'drive' && (req.body.slot || req.body.branch))) {
+      const options = await schedule(data.preferredDate, req.body.branch, data.type);
       if (!options.slots.includes(req.body.slot))
         return res.status(409).json({ message: 'Khung giờ không còn trống.' });
       data.branch = options.branch;
       data.slot = req.body.slot;
-      data.slotKey = [data.preferredDate, data.branch, data.slot].join('|');
+      const key = [data.preferredDate, data.branch, data.slot].join('|');
+      data.slotKey = data.type === 'service' ? 'service|' + key : key;
     }
-    if (req.body.targetId) {
+    if (data.type === 'part' || data.type === 'service') {
+      const entry = await library.get(data.type, req.body.targetId);
+      data.target = { id: entry._id, name: entry.title, price: entry.price };
+    } else if (req.body.targetId) {
       const car = await Product.findById(req.body.targetId).select('name price').lean();
       if (!car) {
         return res.status(404).json({ message: 'Xe không còn trong kho. Vui lòng chọn xe khác.' });
@@ -167,6 +183,7 @@ router.get('/admin/inquiries', JwtUtil.checkToken, async (req, res) => {
   const page = Number(req.query.page || 1);
   if (!Number.isSafeInteger(page) || page < 1 || page > 100000) return res.sendStatus(400);
   const filter = statuses.includes(req.query.status) ? { status: req.query.status } : {};
+  if (types.includes(req.query.type)) filter.type = req.query.type;
   try {
     const [items, total] = await Promise.all([
       Inquiry.find(filter)

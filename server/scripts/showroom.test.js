@@ -472,6 +472,53 @@ test('showroom integration on an isolated replica', { timeout: 180000 }, async t
         await ask('Xe nào?',[],429);
     });
 
+    await t.test('catalogue entries support publication, photo, article detail and guest quotes', async () => {
+        const parts = await request('customer/library/part');
+        const sample = parts[0];
+        assert.equal(sample.kind, 'part');
+        const hide = 'admin/content/' + sample._id;
+        await request(hide, 'PATCH', {visible:false}, staff);
+        assert.ok(!(await request('customer/library/part')).some(p => p._id === sample._id));
+        const form = {name:'Nga', phone:'0900000711', vehicle:'CX-5', type:'part', targetId:sample._id, quantity:2};
+        await request('customer/inquiries', 'POST', form, null, 404);
+        await request('admin/content', 'POST', {...sample, id:sample._id, price:350000, sku:'KIT-01'}, staff);
+        await request('customer/inquiries', 'POST', {...form, quantity:0}, null, 400);
+        const receipt = await request('customer/inquiries', 'POST', {...form, price:1}, null, 201);
+        const results = await request('admin/inquiries?type=part','GET',null,staff);
+        assert.equal(results.total,1);
+        assert.equal(results.items[0].reference, receipt.reference);
+        assert.equal(results.items[0].quantity, 2);
+        assert.equal(results.items[0].target.price,350000);
+        const article = {kind:'news',topic:'Car',title:'Road trip',body:'long '.repeat(800),image};
+        const saved = await request('admin/content','POST',article,staff,201);
+        const path = 'customer/library/news/' + saved._id;
+        const list = await request('customer/library/news');
+        assert.equal(list[0].image,'/api/' + path + '/image');
+        assert.equal((await request(path+'/image')).toString('base64'),image);
+        assert.equal((await request(path)).body,article.body.trim());
+        await request('customer/library/service/' + saved._id, 'GET', null, null, 404);
+        await request('admin/content/' + saved._id, 'PATCH', {visible:false}, staff);
+        await request(path, 'GET', null, null, 404);
+    });
+    await t.test('service bookings have independent slots, history and calendar entries', async () => {
+        const date = new Date(Date.now()+5*86400000).toISOString().slice(0,10);
+        const url = 'customer/slots?date='+date;
+        const {slots,branch} = await request(url+'&type=service');
+        const [service] = await request('customer/library/service');
+        const form = {type:'service',targetId:service._id,vehicle:'City 2020',name:'Nam',
+            phone:'0900000701',preferredDate:date,branch,slot:slots[0]};
+        await request('customer/inquiries','POST',{...form,slot:''},second,400);
+        const receipt = await request('customer/inquiries','POST',form,second,201);
+        await request('customer/inquiries','POST',{...form,phone:'0900000702'},null,409);
+        assert.ok((await request(url)).slots.includes(form.slot));
+        assert.ok(!(await request(url+'&type=service')).slots.includes(form.slot));
+        const mine = await request('customer/inquiries','GET',null,second);
+        assert.ok(mine.some(x=>x.reference===receipt.reference && x.target.name===service.title));
+        const month = await request('admin/appointments?month='+date.slice(0,7),'GET',null,staff);
+        const row = month.find(r=>r.reference===receipt.reference);
+        await request('admin/inquiries/'+row._id,'PATCH',{status:'closed'},staff);
+        assert.ok((await request(url+'&type=service')).slots.includes(form.slot));
+    });
     await t.test('360 view keeps ordered frames separate from the gallery and replaces them atomically',async()=>{
         const path='admin/spin/'+id;
         const catalog=async()=>(await request('customer/catalog')).find(c=>c._id===id);

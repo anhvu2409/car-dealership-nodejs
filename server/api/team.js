@@ -5,6 +5,7 @@ const { wrap, check, text, number, oid, photo } = require('./common');
 const router = require('express').Router();
 const password = require('../utils/password');
 const { Inquiry } = require('./inquiries');
+const library = require('./library');
 
 function authorize(req, res, next) {
   if (req.method === 'POST' && /^\/login\/?$/i.test(req.path)) return next();
@@ -129,7 +130,7 @@ router.get(
     const month = text(req.query.month, 7);
     check(/^\d{4}-\d{2}$/.test(month));
     res.json(
-      await Inquiry.find({ type: 'drive', preferredDate: { $regex: '^' + month } }).sort({
+      await Inquiry.find({ type: { $in: ['drive', 'service'] }, preferredDate: { $regex: '^' + month } }).sort({
         preferredDate: 1,
         slot: 1,
       }),
@@ -165,11 +166,11 @@ router.get(
       Inquiry.countDocuments({ status: 'new' }),
       Order.countDocuments({ status: 'Pending' }),
       Inquiry.find({
-        type: 'drive',
+        type: { $in: ['drive', 'service'] },
         status: { $ne: 'closed' },
         preferredDate: { $gte: new Date(Date.now() + 25200000).toISOString().slice(0, 10) },
       })
-        .select('preferredDate slot branch target.name status')
+        .select('type preferredDate slot branch target.name status')
         .sort({ preferredDate: 1, slot: 1 })
         .limit(5)
         .lean(),
@@ -257,17 +258,17 @@ router.get(
 );
 router.get(
   '/content',
-  wrap(async (req, res) => res.json(await Content.find().sort({ _id: -1 }))),
+  wrap(async (req, res) => res.json(await library.list())),
 );
 router.post(
   '/content',
   wrap(async (req, res) => {
     const { kind } = req.body;
-    check(['banner', 'brand', 'news', 'contact', 'branch', 'fees'].includes(kind));
+    check(['banner', 'brand', ...library.kinds, 'contact', 'branch', 'fees'].includes(kind));
     const link = text(req.body.link, 300, true);
     check(!link || /^https:\/\/[^\s]+$/i.test(link) || /^\/[a-z][a-z0-9/?=&%-]*$/i.test(link));
     const title = text(req.body.title, 120),
-      body = text(req.body.body, 3000, true);
+      body = text(req.body.body, kind === 'news' ? 20000 : 3000, !library.kinds.includes(kind) || !!link);
     if (kind === 'fees') {
       const fees = body.split(',').map((x) => Number(x.trim()));
       check(
@@ -280,6 +281,13 @@ router.post(
     const data = {
       kind,
       title,
+      topic: text(req.body.topic, 60, true),
+      topicEn: text(req.body.topicEn, 60, true),
+      titleEn: text(req.body.titleEn, 120, true),
+      bodyEn: text(req.body.bodyEn, kind === 'news' ? 20000 : 3000, true),
+      sku: kind === 'part' ? text(req.body.sku, 60, true) : '',
+      price: ['part', 'service'].includes(kind) && req.body.price != null && req.body.price !== ''
+        ? number(req.body.price, 1, 1000000000000) : null,
       body,
       link,
       image,
@@ -289,7 +297,7 @@ router.post(
     };
     if (req.body.id) {
       if (!image) delete data.image;
-      return res.json(await Content.findByIdAndUpdate(oid(req.body.id), data, { new: true }));
+      return res.json(await library.update(req.body.id, data));
     }
     res.status(201).json(await Content.create(data));
   }),
@@ -299,7 +307,7 @@ router.patch(
   wrap(async (req, res) => {
     check(typeof req.body.visible === 'boolean');
     res.json(
-      await Content.findByIdAndUpdate(oid(req.params.id), { visible: req.body.visible }, { new: true }),
+      await library.update(req.params.id, { visible: req.body.visible }),
     );
   }),
 );

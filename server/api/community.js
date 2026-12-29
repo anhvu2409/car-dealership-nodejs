@@ -2,11 +2,37 @@ const router = require('express').Router();
 const { Customer, Product } = require('../models/Models');
 const { Message, Post, notify, Content } = require('../models/Market');
 const verify = require('../utils/verifyCustomer');
+const library = require('./library');
 const { wrap, check, text, number, oid, photo } = require('./common');
+router.get(
+  '/customer/library/:kind',
+  wrap(async (req, res) => {
+    const { kind } = req.params;
+    check(library.kinds.includes(kind), 'Không tìm thấy chuyên mục.', 404);
+    const rows = await library.list(kind);
+    res.json(rows.filter((entry) => entry.visible).map((entry) => ({
+      ...entry,
+      image: entry.image ? '/api/customer/library/' + kind + '/' + entry._id + '/image' : '',
+    })));
+  }),
+);
+router.get(
+  '/customer/library/:kind/:id',
+  wrap(async (req, res) => res.json(await library.get(req.params.kind, req.params.id))),
+);
+router.get(
+  '/customer/library/:kind/:id/image',
+  wrap(async (req, res) => {
+    const { image } = await library.get(req.params.kind, req.params.id);
+    check(image, 'Không tìm thấy ảnh.', 404);
+    const [header, encoded] = image.split(',');
+    res.type(header.slice(5).split(';')[0]).send(Buffer.from(encoded, 'base64'));
+  }),
+);
 router.get(
   '/customer/site',
   wrap(async (req, res) => {
-    const content = await Content.find({ visible: true }).sort({ _id: -1 }).lean();
+    const content = await Content.find({ visible: true, kind: { $nin: library.kinds } }).sort({ _id: -1 }).lean();
     const reviewFilter = { kind: 'review', status: 'approved', rating: { $gte: 1, $lte: 5 } };
     const reviews = await Post.find(reviewFilter)
       .select('rating body author product')
