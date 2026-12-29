@@ -42,11 +42,11 @@ Nếu hai giao diện đã build và các thư viện đã cài, lần sau chỉ
 
 ### Phụ tùng, lịch xưởng và bài viết
 
-- [Phụ tùng](http://localhost:9999/parts) hỗ trợ tìm kiếm không dấu, mã hàng, lọc nhóm và gửi yêu cầu báo giá theo xe và số lượng. Đây là yêu cầu liên hệ, chưa có thanh toán hoặc trừ kho.
+- [Phụ tùng](http://localhost:9999/parts) hỗ trợ tìm kiếm không dấu, mã hàng, lọc nhóm, xem đơn giá và gửi yêu cầu đặt mua theo xe và số lượng. Tạm tính bằng đơn giá nhân số lượng. Đại lý xác nhận yêu cầu, hệ thống chưa thu tiền hoặc trừ kho phụ tùng.
 - [Dịch vụ](http://localhost:9999/services) cho phép chọn hạng mục, ngày, chi nhánh và giờ tiếp nhận theo giờ Việt Nam. Một chi nhánh nhận một lịch xưởng mỗi khung giờ, độc lập với lịch lái thử. Lịch cần được nhân viên xác nhận. Đóng yêu cầu để giải phóng khung giờ.
 - Khách có thể gửi yêu cầu mà không đăng nhập. Hãy lưu mã sau khi gửi. Lịch sử trong **Yêu cầu của tôi** chỉ hiển thị các yêu cầu gửi lúc đăng nhập.
-- [Tin tức](http://localhost:9999/news) có trang đọc riêng và liên kết nguồn nếu có. Ba bài đầu danh sách xuất hiện ở trang chủ.
-- Vào **Quản lý → Nội dung** để đăng hoặc sửa từng mục, thêm ảnh, giá tham khảo, mã hàng và bản dịch. Bỏ trống giá để nhận yêu cầu báo giá. Nhân viên xử lý ở **Khách hàng → Yêu cầu** và **Lịch hẹn**.
+- [Tin tức](http://localhost:9999/news) có trang đọc riêng và liên kết nguồn nếu có. Tại [Admin → Bài viết](http://localhost:9999/admin/ops/news), chọn trạng thái **Bản nháp** hoặc **Đăng công khai** rồi lưu. Ba bài mẫu mặc định ở dạng nháp. Trang chủ chỉ hiển thị tối đa ba bài đã xuất bản.
+- Vào **Sản phẩm & bài viết** → [Phụ tùng](http://localhost:9999/admin/ops/parts) hoặc [Dịch vụ & nâng cấp](http://localhost:9999/admin/ops/services). Nhập giá nguyên dương theo đồng, ảnh JPG/PNG/WebP tối đa 500 KB, tên, nhóm và mô tả. Có thể thêm mã phụ tùng, dòng xe phù hợp và bản dịch. Giá và mã mẫu cần được kiểm tra trước khi dùng để bán hàng. Xem [nguồn ảnh minh họa](server/assets/workshop/credits.html). Nhân viên xử lý ở **Khách hàng → Yêu cầu** và **Lịch hẹn**.
 - Dữ liệu minh họa nằm trong `server/api/libraryDefaults.js`. Chỉnh sửa hoặc ẩn mục mẫu sẽ lưu thay đổi vào collection `contents`. Không cần chạy lại lệnh khởi tạo MongoDB. Kiểm tra các hạng mục xưởng thực sự cung cấp trước khi mở nhận lịch công khai.
 
 ### Xem ngoại thất 360°

@@ -4,16 +4,15 @@ import MyContext from '../contexts/MyContext';
 import { tr, english } from './Display';
 import { useApi, useData, errorText } from './Portal';
 import { Slots } from './VehicleExtras';
-import Illustration from './WorkshopArt';
 import money from '../utils/money';
 import './workshop.css';
 
 const sections = {
   part: {
     path: '/parts', title: tr('Phụ tùng ô tô', 'Car parts'),
-    intro: tr('Tìm theo tên, mã phụ tùng hoặc dòng xe. Đại lý sẽ kiểm tra độ phù hợp trước khi báo giá.',
-      'Search by name, part number or car model. We check compatibility before quoting.'),
-    action: tr('Yêu cầu báo giá', 'Request a quote'),
+    intro: tr('Tìm theo tên, mã phụ tùng hoặc dòng xe. Chọn phụ tùng để xem ảnh và đặt mua.',
+      'Search by name, part number or car model. Choose a part to view the photo and request a purchase.'),
+    action: tr('Đặt mua phụ tùng', 'Request purchase'),
   },
   service: {
     path: '/services', title: tr('Sửa chữa & nâng cấp', 'Repairs & upgrades'),
@@ -36,16 +35,26 @@ function localize(row) {
 }
 
 function Cover({ row }) {
-  if (row.image || row.kind === 'news') {
-    const fallback = ['drive-0', 'drive-1', 'drive-2'].includes(row.art) ? row.art : 'drive-2';
-    return <img loading="lazy" className={'ws-cover ws-' + row.kind} src={row.image || '/auto/' + fallback + '.jpg'} alt="" />;
-  }
-  return <Illustration art={row.art || (row.kind === 'part' ? 'wheel' : 'tools')} />;
+  const fallback = ['drive-0', 'drive-1', 'drive-2'].includes(row.art) ? row.art : 'drive-2';
+  const src = row.image || row.cover || '/auto/' + fallback + '.jpg';
+  return <img loading="lazy" className={'ws-cover ws-' + row.kind} src={src} alt={row.title} />;
 }
 
 function Price({ row }) {
   if (row.kind === 'news') return null;
-  return <strong className="ws-price">{row.price ? money(row.price) : tr('Liên hệ báo giá', 'Price on request')}</strong>;
+  return (
+    <strong className="ws-price">
+      {row.cover && !row.updatedAt && <small className="d-block">{tr('Giá tham khảo', 'Sample price')}</small>}
+      {row.price ? money(row.price) : tr('Đang cập nhật giá', 'Price pending')}
+      {row.price && <small>{row.kind === 'service' ? tr(' / dịch vụ', ' / service') : tr(' / sản phẩm', ' / item')}</small>}
+    </strong>
+  );
+}
+
+function Credits() {
+  return <a className="ws-credit" href="/api/customer/workshop-photos/credits.html" target="_blank" rel="noreferrer">
+    {tr('Ảnh minh họa · Nguồn ảnh', 'Illustrative photos · Credits')} ↗
+  </a>;
 }
 
 function Cards({ items }) {
@@ -62,7 +71,7 @@ function Cards({ items }) {
               <h3>{row.title}</h3>
               <p>{row.models || row.body}</p>
               <Price row={row} />
-              <b>{section.action} <span aria-hidden="true">↗</span></b>
+              <b>{row.kind === 'news' ? section.action : tr('Xem chi tiết', 'View details')} <span aria-hidden="true">↗</span></b>
             </div>
           </Link>
         );
@@ -72,20 +81,27 @@ function Cards({ items }) {
 }
 
 export function WorkshopLinks() {
+  const [kind, choose] = useState('part');
+  const { data, error, reload } = useData('library/' + kind);
+  const section = sections[kind];
   return (
     <section className="tp-section">
-      <h2>{tr('Chăm sóc xe', 'Car care')}</h2>
-      <div className="ws-promos">
-        {['part', 'service'].map((kind) => (
-          <Link key={kind} to={sections[kind].path}>
-            <div>
-              <h3>{sections[kind].title}</h3>
-              <span>{kind === 'part' ? tr('Tìm phụ tùng', 'Find parts') : tr('Chọn dịch vụ', 'Browse services')} →</span>
-            </div>
-            <Illustration art={kind === 'part' ? 'wheel' : 'tools'} />
-          </Link>
+      <div className="tp-heading">
+        <h2>{tr('Phụ tùng & dịch vụ', 'Parts & services')}</h2>
+        <Link to={section.path}>{tr('Xem tất cả', 'View all')} →</Link>
+      </div>
+      <div className="ws-filters">
+        {['part', 'service'].map((key) => (
+          <button type="button" key={key} aria-pressed={kind === key} onClick={() => choose(key)}>
+            {sections[key].title}
+          </button>
         ))}
       </div>
+      {error ? <button type="button" onClick={reload}>{tr('Thử lại', 'Retry')}</button>
+        : !data ? <p role="status">{tr('Đang tải…', 'Loading…')}</p>
+        : data.length ? <Cards items={data.slice(0, 3)} />
+        : <p>{tr('Danh mục đang được cập nhật.', 'Catalogue updates are in progress.')}</p>}
+      {data?.slice(0, 3).some((r) => r.cover) && <Credits />}
     </section>
   );
 }
@@ -110,6 +126,9 @@ function RequestForm({ row }) {
   const [busy, wait] = useState(false);
   const [error, fail] = useState('');
   const [receipt, done] = useState('');
+  const [quantity, setQuantity] = useState('1');
+  const subtotal = row.price * Number(quantity);
+  const valid = Number.isInteger(Number(quantity)) && Number(quantity) >= 1 && Number(quantity) <= 99;
   const service = row.kind === 'service';
   const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
   async function send(event) {
@@ -120,7 +139,7 @@ function RequestForm({ row }) {
     fail('');
     wait(true);
     try {
-      const result = await api('inquiries', 'post', { ...data, type: row.kind, targetId: row._id });
+      const result = await api('inquiries', 'post', { ...data, type: row.kind, targetId: row._id, expectedPrice: row.price });
       done(result.reference.slice(0, 8).toUpperCase());
     } catch (err) {
       fail(errorText(err));
@@ -131,6 +150,7 @@ function RequestForm({ row }) {
   if (receipt) return (
     <section className="ws-receipt" role="status">
       <h2>{tr('Đã nhận yêu cầu', 'Request received')} · {receipt}</h2>
+      <p>{row.title} · {money(subtotal)}</p>
       <p>{tr('Hãy lưu mã này. Nhân viên sẽ gọi lại để xác nhận.', 'Save this code. Our team will call you to confirm.')}</p>
       {token && <Link to="/requests">{tr('Theo dõi yêu cầu', 'Track request')} →</Link>}
     </section>
@@ -141,7 +161,7 @@ function RequestForm({ row }) {
         <h2>{sections[row.kind].action}</h2>
         {service
           ? tr('Lịch hẹn có hiệu lực khi xưởng xác nhận.', 'Appointments require workshop confirmation.')
-          : tr('Đại lý sẽ xác nhận mã hàng, giá và tình trạng còn hàng.', 'We will confirm fitment, pricing and availability.')}
+          : tr('Đại lý sẽ gọi xác nhận phụ tùng phù hợp và tình trạng còn hàng. Bạn chưa cần thanh toán.', 'The dealer will confirm fitment and availability. No payment is taken now.')}
       </div>
       <label>{tr('Họ tên *', 'Name *')}
         <input name="name" autoComplete="name" defaultValue={customer?.name} maxLength={80} required />
@@ -154,14 +174,18 @@ function RequestForm({ row }) {
       </label>
       {service ? <Slots today={today} service /> : (
         <label>{tr('Số lượng *', 'Quantity *')}
-          <input type="number" min={1} max={99} name="quantity" required defaultValue={1} />
+          <input type="number" min={1} max={99} name="quantity" required value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         </label>
       )}
       <label className="wide">{tr('Ghi chú', 'Notes')}
         <textarea name="note" rows="3" maxLength={500} />
       </label>
+      <div className="wide ws-total">
+        <span>{service ? tr('Giá dịch vụ', 'Service price') : tr('Tạm tính', 'Subtotal')}</span>
+        <strong>{valid ? money(subtotal) : '—'}</strong>
+      </div>
       {error && <div className="wide text-danger" role="alert">{error}</div>}
-      <button className="wide tp-btn" disabled={busy}>{busy ? tr('Đang gửi…', 'Sending…') : tr('Gửi yêu cầu', 'Send request')}</button>
+      <button className="wide tp-btn" disabled={busy}>{busy ? tr('Đang gửi…', 'Sending…') : service ? tr('Gửi lịch hẹn', 'Request appointment') : tr('Gửi đơn đặt mua', 'Send purchase request')}</button>
     </form>
   );
 }
@@ -190,8 +214,8 @@ function Detail({ item }) {
   );
   return (
     <div className="ws-detail">
-      <section><Cover row={row} />{body}</section>
-      <RequestForm row={row} />
+      <section><Cover row={row} />{body}{row.cover && <Credits />}</section>
+      {row.price > 0 && <RequestForm row={row} />}
     </div>
   );
 }
@@ -239,9 +263,12 @@ export default function Workshop({ kind }) {
                 </button>
               ))}
             </div>
-            {filtered.length ? <Cards items={filtered} /> : (
+            {kind === 'news' && !list.length ? (
+              <p role="status">{tr('Chưa có bài viết được đăng.', 'No articles have been published yet.')}</p>
+            ) : filtered.length ? <Cards items={filtered} /> : (
               <p role="status">{tr('Chưa có nội dung phù hợp.', 'No matches found.')} <Link to={section.path}>{tr('Xóa bộ lọc', 'Clear filters')}</Link></p>
             )}
+            {filtered.some((entry) => entry.cover) && <Credits />}
           </>
         )}
     </main>

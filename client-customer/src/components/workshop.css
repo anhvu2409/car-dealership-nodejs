@@ -50,13 +50,13 @@
 }
 .ws-filters button[aria-pressed=true] { color: var(--paper, white); background: var(--ink); }
 .ws-filters button:hover { border-color: var(--orange); }
-.ws-grid, .ws-promos, .ws-detail {
+.ws-grid, .ws-detail {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
   margin-top: 20px;
 }
-.ws-card, .ws-promos > a {
+.ws-card > a {
   overflow: hidden;
   border-radius: 20px;
   background: var(--paper, white);
@@ -64,18 +64,20 @@
   transition: box-shadow .2s, border-color .2s;
 }
 .ws-card { display: flex; flex-direction: column; overflow-wrap: anywhere; }
-.ws-card:hover, .ws-promos > a:hover { box-shadow: var(--shadow); border-color: var(--orange); }
-.ws-art, .ws-cover {
+.ws-card:hover > a:hover { box-shadow: var(--shadow); border-color: var(--orange); }
+.ws-cover {
+  display: block;
   width: 100%;
-  aspect-ratio: 1.93;
-  display: grid;
-  place-items: center;
-  object-fit: contain;
-  color: #ff642b;
-  background: radial-gradient(ellipse at 50% 40%, #fff 4%, #e7edf3 96%);
+  aspect-ratio: 1.6;
+  background: #e8edf2;
+  object-fit: cover;
 }
-.ws-cover.ws-news { object-fit: cover; }
-.ws-art svg { width: 60%; }
+.ws-detail .ws-cover {
+  aspect-ratio: auto;
+  max-height: 450px;
+  object-fit: contain;
+  background: var(--paper, #f4f6fa);
+}
 .ws-card > div:last-child { flex: 1; padding: 22px; display: flex; flex-direction: column; }
 .ws-card small, .ws-topic, .ws-card b, .workshop a.ws-source {
   color: var(--highlight, #c93c0c);
@@ -90,26 +92,12 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
-.ws-price { display: block; font-size: 18px; color: var(--ink); margin: auto 0 14px; }
+.ws-price { display: block; font-size: 18px; color: var(--highlight, #bc3607); margin: auto 0 14px; }
 .ws-card b { margin-top: auto; display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
 .ws-card .ws-price + b { margin-top: 0; }
-.ws-promos { grid-template-columns: 1fr 1fr; }
-.body-customer .ws-promos > a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 2% 18px 6%;
-  background: linear-gradient(110deg, #152337, #354964);
-  color: white;
-}
-.body-customer .ws-promos > a:last-child { background: linear-gradient(110deg, #a9320a, #fa591e); }
-.ws-promos h3 { font-size: clamp(19px, 2vw, 27px); margin-bottom: 14px; }
-.ws-promos .ws-art { width: 36%; flex-shrink: 0; background: none; }
-.ws-promos .ws-art svg { width: 100%; max-height: 132px; }
-.ws-promos span { font-size: 14px; font-weight: 600; }
 .ws-detail { grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 58px); align-items: start; }
 .ws-detail > * { min-width: 0; overflow-wrap: anywhere; }
-.ws-detail :is(.ws-cover,.ws-art), .ws-story .ws-cover {
+.ws-detail :is(.ws-cover), .ws-story .ws-cover {
   border-radius: 20px;
   margin-bottom: 24px;
 }
@@ -128,8 +116,21 @@
   .ws-detail { grid-template-columns: 1fr; }
 }
 @media (max-width: 660px) {
-  .ws-grid, .ws-promos { grid-template-columns: 1fr; }
+  .ws-grid { grid-template-columns: 1fr; }
   .ws-nav { font-size: 14px; }
   .ws-filters button { padding: 8px 14px; }
-  .ws-promos .ws-art svg { max-height: 94px; }
 }
+
+.ws-price small, .ws-card .ws-price small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.ws-form .ws-total {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+}
+.ws-total strong { color: var(--ink); font-size: 21px; }
+.body-customer a.ws-credit { display: inline-block; color: var(--muted); font-size: 12px; margin: 14px 0; text-decoration: underline; }
+.ws-card .ws-price { font-size: 22px; }

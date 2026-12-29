@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import MyContext from '../contexts/MyContext';
 
 const typeNames = {
-  part: tr('Báo giá phụ tùng', 'Parts quote'),
+  part: tr('Đặt mua phụ tùng', 'Parts request'),
   service: tr('Hẹn xưởng', 'Workshop appointment'),
   drive: tr('Lái thử', 'Test drive'),
   exchange: tr('Trao đổi xe', 'Trade-in'),
@@ -87,7 +87,11 @@ export default function MyInquiries() {
                   <td>{row.reference.slice(0, 8).toUpperCase()}</td>
                   <td>{new Date(row.createdAt).toLocaleDateString('vi-VN')}</td>
                   <td>{typeNames[row.type]}</td>
-                  <td>{[row.vehicle, row.target?.name].filter(Boolean).join(' → ') || '—'}{row.quantity && ' × ' + row.quantity}</td>
+                  <td>{[row.vehicle, row.target?.name].filter(Boolean).join(' → ') || '—'}{row.quantity && ' × ' + row.quantity}
+                    {['part', 'service'].includes(row.type) && row.target?.price && (
+                      <strong className="d-block">{(row.target.price * (row.quantity || 1)).toLocaleString('vi-VN')} ₫</strong>
+                    )}
+                  </td>
                   <td>
                     {row.preferredDate?.split('-').reverse().join('/') || '—'} {row.slot} {row.branch}
                   </td>
