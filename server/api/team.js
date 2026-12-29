@@ -1,5 +1,5 @@
-const { Admin, Customer, Order } = require('../models/Models');
-const { StaffLog, Note, Content, Voucher, Unit } = require('../models/Market');
+const { Admin, Customer, Order, Product } = require('../models/Models');
+const { StaffLog, Note, Content, Voucher, Unit, Post } = require('../models/Market');
 const jwt = require('../utils/JwtUtil');
 const { wrap, check, text, number, oid, photo } = require('./common');
 const router = require('express').Router();
@@ -27,6 +27,15 @@ function authorize(req, res, next) {
           }).catch(() => console.error('Audit unavailable'));
         });
       if (['staff', 'audit'].includes(area)) check(user.role === 'admin', 'Cần quyền quản trị viên.', 403);
+      if (user.role === 'moderator') {
+        const view = read && ['pending', 'approved', 'rejected'].includes(req.query.status ?? 'pending');
+        const moderate = req.method === 'PATCH' && ['approved', 'rejected'].includes(req.body?.status);
+        check(
+          (area === 'token' && read) || (area === 'posts' && (view || moderate)),
+          'Chức năng cần quyền quản lý.',
+          403,
+        );
+      }
       if (user.role === 'sales')
         check(
           ['token', 'summary', 'inquiries', 'notes', 'chat', 'threads', 'appointments'].includes(area) ||
@@ -57,7 +66,7 @@ router.post(
     const username = text(req.body.username, 48);
     check(
       /^[\w.-]{3,48}$/.test(username) &&
-        ['manager', 'sales'].includes(role) &&
+        ['manager', 'sales', 'moderator'].includes(role) &&
         typeof pwd === 'string' &&
         pwd.length >= 10 &&
         Buffer.byteLength(pwd) <= 72,
@@ -70,9 +79,9 @@ router.patch(
   '/staff/:id',
   wrap(async (req, res) => {
     const { role, disabled } = req.body;
-    check(['manager', 'sales'].includes(role) && typeof disabled === 'boolean');
+    check(['manager', 'sales', 'moderator'].includes(role) && typeof disabled === 'boolean');
     const r = await Admin.updateOne(
-      { _id: oid(req.params.id), role: { $in: ['sales', 'manager'] } },
+      { _id: oid(req.params.id), role: { $in: ['sales', 'manager', 'moderator'] } },
       { role, disabled },
     );
     check(r.matchedCount, 'Không thể thay đổi quản trị viên.', 403);
@@ -143,6 +152,40 @@ router.get(
         .select('price soldAt')
         .lean(),
     ]);
+    const [brands, stock, queue, pending, upcoming, fees] = await Promise.all([
+      Product.aggregate([
+        { $group: { _id: '$brand', count: { $sum: 1 } } },
+        { $sort: { count: -1, _id: 1 } },
+      ]),
+      Unit.countDocuments({
+        soldAt: null,
+        order: null,
+        $or: [{ until: null }, { until: { $lte: new Date() } }],
+      }),
+      Inquiry.countDocuments({ status: 'new' }),
+      Order.countDocuments({ status: 'Pending' }),
+      Inquiry.find({
+        type: 'drive',
+        status: { $ne: 'closed' },
+        preferredDate: { $gte: new Date(Date.now() + 25200000).toISOString().slice(0, 10) },
+      })
+        .select('preferredDate slot branch target.name status')
+        .sort({ preferredDate: 1, slot: 1 })
+        .limit(5)
+        .lean(),
+      req.role === 'sales'
+        ? null
+        : Post.aggregate([
+            {
+              $match: {
+                kind: 'listing',
+                $or: [{ status: 'reported' }, { status: 'sold', feePaidAt: { $gte: new Date(start) } }],
+              },
+            },
+            { $group: { _id: '$status', count: { $sum: 1 }, total: { $sum: '$feeAmount' } } },
+          ]),
+    ]);
+    const breakdown = { Pending: 0, Approved: 0, Delivered: 0, Shipped: 0, Cancelled: 0, Rejected: 0 };
     const daily = Array.from({ length: days }, (_, i) => ({
       date: new Date(start + i * 86400000 + 25200000).toISOString().slice(0, 10),
       orders: 0,
@@ -152,6 +195,7 @@ router.get(
       const day = daily[Math.floor((o.cdate - start) / 86400000)];
       if (!day) continue;
       day.orders++;
+      if (Object.hasOwn(breakdown, o.status)) breakdown[o.status]++;
       if (o.status === 'Delivered') day.revenue += o.total;
     }
     for (const r of direct) {
@@ -160,6 +204,15 @@ router.get(
     }
     res.json({
       role: req.role,
+      brands,
+      marketFees: fees
+        ? Object.fromEntries(fees.map((r) => [r._id, { count: r.count, total: r.total }]))
+        : undefined,
+      stock,
+      queue,
+      pending,
+      upcoming,
+      breakdown,
       daily,
       customers,
       leads,
@@ -173,14 +226,25 @@ router.get(
   wrap(async (req, res) => {
     const Excel = require('exceljs');
     const workbook = new Excel.Workbook();
-    const sheet = workbook.addWorksheet('Đơn hàng');
-    sheet.columns = ['Mã đơn', 'Ngày đặt', 'Tên khách', 'Trạng thái', 'Giảm giá', 'Tổng tiền'].map(
-      (header) => ({ header, width: 28 }),
-    );
-    for await (const o of Order.find().sort({ cdate: -1 }).cursor()) {
+    const days = req.query.days && number(req.query.days, 1, 366);
+    const filter = days
+      ? {
+          cdate: {
+            $gte:
+              Math.floor((Date.now() + 25200000) / 86400000) * 86400000 - 25200000 - (days - 1) * 86400000,
+          },
+        }
+      : {};
+    const sheet = workbook.addWorksheet(req.english ? 'Orders' : 'Đơn hàng');
+    sheet.columns = (
+      req.english
+        ? ['Order ID', 'Date', 'Customer', 'Status', 'Discount', 'Total']
+        : ['Mã đơn', 'Ngày đặt', 'Tên khách', 'Trạng thái', 'Giảm giá', 'Tổng tiền']
+    ).map((header) => ({ header, width: 28 }));
+    for await (const o of Order.find(filter).sort({ cdate: -1 }).cursor()) {
       sheet.addRow([
         String(o._id),
-        new Date(o.cdate).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
+        new Date(o.cdate).toLocaleString(req.english ? 'en-GB' : 'vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
         o.customer.name,
         o.status,
         o.discount || 0,
