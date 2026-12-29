@@ -1,0 +1,179 @@
+.market-heading,
+.market-heading nav,
+.market-fee span,
+.market-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.market-heading {
+  margin: 18px 0 24px;
+}
+.market-heading nav {
+  background: var(--surface, #f2f4f7);
+  padding: 5px;
+  border-radius: 14px;
+  gap: 3px;
+  justify-content: start;
+}
+.body-customer .hub.market .market-heading nav a {
+  padding: 10px 14px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.body-customer .hub.market .market-heading nav a[aria-current='page'] {
+  color: var(--ink);
+  background: var(--paper, #fff);
+  box-shadow: 0 2px 7px #131c2917;
+}
+.market .market-form,
+.market-record,
+.market .market-search {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  padding: clamp(16px, 3vw, 32px);
+  background: var(--paper, #fff);
+  margin-bottom: 18px;
+}
+.market .market-form {
+  margin: auto;
+  max-width: 740px;
+}
+.market .market-search {
+  display: grid;
+  align-items: end;
+  grid-template-columns: 1.4fr 1fr auto auto;
+  max-width: none;
+  padding: 20px;
+}
+.market .market-search button {
+  min-height: 45px;
+}
+.market .market-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.market .market-fee {
+  background: var(--surface, #f4f6f9);
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 14px;
+}
+.market-fee span + span {
+  margin-top: 10px;
+}
+.market-fee span:last-child b {
+  color: var(--accent, #bd390e);
+}
+.market .market-agree {
+  display: flex;
+  align-items: start;
+  line-height: 1.65;
+}
+.market .market-agree input[type='checkbox'] {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  margin: 2px 0;
+  accent-color: var(--orange);
+}
+.market .post-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.market .post-list article {
+  display: flex;
+  flex-direction: column;
+  border-color: var(--line);
+  padding: 18px;
+}
+.market .post-list article p {
+  white-space: pre-line;
+  max-height: 210px;
+  overflow: auto;
+  margin: 12px 0;
+}
+.market .post-list article small:last-of-type {
+  margin-top: auto;
+  padding-bottom: 12px;
+}
+.market .post-list img,
+.market-placeholder {
+  height: auto;
+  aspect-ratio: 1.65;
+  object-fit: contain;
+  background: var(--surface, #eff2f6);
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+.market-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.market .post-list article a.tp-btn,
+.body-customer .hub.market a.tp-btn {
+  color: white;
+}
+.market .post-list article b {
+  font-size: 19px;
+}
+.market .market-pages {
+  justify-content: center;
+}
+.market .market-pages button:disabled {
+  color: var(--muted);
+  opacity: 0.6;
+}
+.vehicle-price {
+  margin-top: auto;
+}
+.vehicle-price del {
+  font-size: 14px;
+  color: var(--muted);
+}
+.vehicle-price span {
+  display: inline-block;
+  padding: 3px 8px;
+  background: #c03a15;
+  color: #fff;
+  font-weight: 650;
+  font-size: 12px;
+  border-radius: 6px;
+  margin: 0 0 6px 4px;
+}
+.body-customer .tp-car > div {
+  column-gap: 9px;
+  row-gap: 12px;
+}
+.body-customer .tp-car > div a {
+  font-size: 13px;
+}
+@media (max-width: 1000px) {
+  .market .post-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .market .market-search {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .market .post-list,
+  .market .market-pair,
+  .market .market-search {
+    grid-template-columns: 1fr;
+  }
+  .body-customer .hub.market .market-heading nav a {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .market-heading nav {
+    width: 100%;
+  }
+}

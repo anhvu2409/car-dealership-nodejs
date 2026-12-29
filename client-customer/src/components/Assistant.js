@@ -1,3 +1,4 @@
+import { tr, english } from './Display';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
@@ -8,11 +9,18 @@ import './assistant.css';
 
 const endpoint = '/api/customer/assistant';
 const labels = {
-  local: 'Tra cứu nội bộ',
+  local: tr('Tra cứu nội bộ', 'Local search'),
   luna: 'GPT-5.6 Luna',
-  fallback: 'Tra cứu nội bộ · AI tạm gián đoạn',
+  fallback: tr('Tra cứu nội bộ · AI tạm gián đoạn', 'Local search · AI temporarily unavailable'),
 };
-const suggestions = ['SUV dưới 1 tỷ', 'Xe 7 chỗ', 'Đặt lịch lái thử', 'Cách tính trả góp'];
+const suggestions = [
+  tr('Xe gia đình 5 người dưới 900 triệu', 'Family car for 5 under 900 million VND'),
+  tr('Xe nhỏ đi phố', 'Compact city cars'),
+  tr('SUV dưới 1 tỷ', 'SUVs under 1 billion VND'),
+  tr('Xe 7 chỗ', '7-seat cars'),
+  tr('Đặt lịch lái thử', 'Book a test drive'),
+  tr('Cách tính trả góp', 'How financing works'),
+];
 function Spark() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -32,16 +40,16 @@ function Result({ reply, close }) {
             <small>
               {[
                 bodyName(car.body),
-                car.seats && car.seats + ' chỗ',
+                car.seats && car.seats + tr(' chỗ', ' seats'),
                 fuelName(car.fuel),
-                car.available === false ? 'Tạm hết xe' : null,
+                car.available === false ? tr('Tạm hết xe', 'Out of stock') : null,
               ]
                 .filter(Boolean)
                 .join(' · ')}
             </small>
             <strong>
               {money(car.price)}
-              {car.sample ? ' · Mẫu' : ''}
+              {car.sample ? tr(' · Mẫu', ' · Demo') : ''}
             </strong>
           </span>
         </Link>
@@ -88,7 +96,7 @@ export default function Assistant() {
     return () => signal.abort();
   }, [open]);
   useEffect(() => {
-    if (open && history.current) history.current.scrollTop = history.current.scrollHeight;
+    if (open && history.current) history.current.scrollTop = items.length ? history.current.scrollHeight : 0;
   }, [items, busy, open]);
   function close() {
     toggle(false);
@@ -111,11 +119,17 @@ export default function Assistant() {
     edit('');
     wait(true);
     setItems((rows) => [...rows.slice(-28), { question }]);
-    const context = current ? [current._id] : last.current;
+    const context =
+      current && (!last.current.length || /xe này|this car/i.test(question)) ? [current._id] : last.current;
     try {
       const { data } = await axios.post(
         endpoint,
-        { question, context, localOnly: mode !== 'luna' && mode !== 'fallback' },
+        {
+          question,
+          context,
+          ...(english ? { lang: 'en' } : {}),
+          localOnly: mode !== 'luna' && mode !== 'fallback',
+        },
         { timeout: 22000, signal: request.signal },
       );
       if (request.signal.aborted) return;
@@ -132,7 +146,10 @@ export default function Assistant() {
             reply: {
               answer:
                 e.response?.data?.message ||
-                'Chưa kết nối được trợ lý. Bạn thử lại hoặc chọn Gặp nhân viên nhé.',
+                tr(
+                  'Chưa kết nối được trợ lý. Bạn thử lại hoặc chọn Gặp nhân viên nhé.',
+                  'Could not reach the advisor. Retry or contact our team.',
+                ),
             },
           },
         ]);
@@ -153,21 +170,37 @@ export default function Assistant() {
       }}
     >
       {open && (
-        <section id="tpv-assistant" className="luna-panel" role="dialog" aria-label="Trợ lý TPV Auto">
+        <section
+          id="tpv-assistant"
+          className="luna-panel"
+          role="dialog"
+          aria-label={tr('Trợ lý TPV Auto', 'TPV Auto advisor')}
+        >
           <header>
             <div className="luna-mark">
               <Spark />
             </div>
             <div className="luna-title">
-              <b>Trợ lý TPV Auto</b>
-              <small>{labels[mode] || (mode ? 'Chưa xác định kết nối' : 'Đang kết nối…')}</small>
+              <b>TPV AI</b>
+              <small>{tr('Chuyên viên tư vấn ô tô', 'Automotive advisor')}</small>
+              <small>
+                {labels[mode] ||
+                  (mode
+                    ? tr('Chưa xác định kết nối', 'Connection unknown')
+                    : tr('Đang kết nối…', 'Connecting…'))}
+              </small>
             </div>
             {items.length > 0 && (
-              <button type="button" onClick={clear} aria-label="Xóa trò chuyện" title="Xóa trò chuyện">
+              <button
+                type="button"
+                onClick={clear}
+                aria-label={tr('Xóa trò chuyện', 'Clear chat')}
+                title={tr('Xóa trò chuyện', 'Clear chat')}
+              >
                 ↺
               </button>
             )}
-            <button type="button" onClick={close} aria-label="Đóng trợ lý">
+            <button type="button" onClick={close} aria-label={tr('Đóng trợ lý', 'Close advisor')}>
               <Icon name="close" />
             </button>
           </header>
@@ -176,12 +209,14 @@ export default function Assistant() {
             ref={history}
             role="log"
             aria-live="polite"
-            aria-label="Nội dung trò chuyện"
+            aria-label={tr('Nội dung trò chuyện', 'Conversation')}
           >
             <div className="luna-reply">
               <p>
-                Chào bạn! Mình có thể giúp tìm xe theo ngân sách, so sánh các mẫu và hướng dẫn sử dụng TPV
-                Auto.
+                {tr(
+                  'Chào bạn! Mình là TPV AI. Bạn đi mấy người, thường đi phố hay đi xa và dự tính chi bao nhiêu? Mình có thể chọn xe và so sánh giúp bạn.',
+                  'Hi! I can help you find cars within budget, compare models and use TPV Auto.',
+                )}
               </p>
             </div>
             {items.map((row, index) =>
@@ -194,7 +229,7 @@ export default function Assistant() {
                   <Result reply={row.reply} close={close} />
                   {row.failed && (
                     <button className="luna-retry" onClick={() => ask(row.failed)} disabled={busy}>
-                      Thử lại
+                      {tr('Thử lại', 'Retry')}
                     </button>
                   )}
                 </div>
@@ -202,15 +237,24 @@ export default function Assistant() {
             )}
             {busy && (
               <div className="luna-wait" role="status">
-                Đang tìm thông tin…
+                {tr('Đang tìm thông tin…', 'Looking up information…')}
               </div>
             )}
             {!busy && (
               <div className="luna-chips">
                 {current && (
-                  <button onClick={() => ask('Thông tin và giá xe này')}>Hỏi về {current.name}</button>
+                  <button onClick={() => ask(tr('Thông tin và giá xe này', 'Specs and price for this car'))}>
+                    {tr('Hỏi về', 'Ask about')} {current.name}
+                  </button>
                 )}
-                {(items.length ? ['Tìm xe 5 chỗ', 'Đặt lịch lái thử'] : suggestions).map((s) => (
+                {(items.length
+                  ? [
+                      ...(last.current.length > 1 ? [tr('So sánh các xe trên', 'Compare these cars')] : []),
+                      tr('Tìm xe 5 chỗ', 'Find a 5-seat car'),
+                      tr('Đặt lịch lái thử', 'Book a test drive'),
+                    ]
+                  : suggestions
+                ).map((s) => (
                   <button key={s} onClick={() => ask(s)}>
                     {s}
                   </button>
@@ -221,9 +265,13 @@ export default function Assistant() {
           <div className="luna-compose">
             <div className="luna-info">
               <Link to="/chat" onClick={close}>
-                Gặp nhân viên ↗
+                {tr('Gặp nhân viên ↗', 'Talk to our team ↗')}
               </Link>
-              <small>{mode === 'local' ? 'Chỉ tra cứu tại TPV' : 'Câu hỏi có thể gửi tới OpenAI'}</small>
+              <small>
+                {mode === 'local'
+                  ? tr('Chỉ tra cứu tại TPV', 'Search TPV only')
+                  : tr('Câu hỏi có thể gửi tới OpenAI', 'Questions may be sent to OpenAI')}
+              </small>
             </div>
             <form
               onSubmit={(e) => {
@@ -237,14 +285,19 @@ export default function Assistant() {
                 onChange={(e) => edit(e.target.value)}
                 maxLength="500"
                 autoComplete="off"
-                aria-label="Câu hỏi về xe hoặc TPV Auto"
-                placeholder="Bạn đang tìm xe gì?"
+                aria-label={tr('Câu hỏi về xe hoặc TPV Auto', 'Ask about cars or TPV Auto')}
+                placeholder={tr('Bạn đang tìm xe gì?', 'What are you looking for?')}
               />
-              <button disabled={busy || !draft.trim()} aria-label="Gửi câu hỏi">
+              <button disabled={busy || !draft.trim()} aria-label={tr('Gửi câu hỏi', 'Send question')}>
                 <Icon name="arrow" size={20} />
               </button>
             </form>
-            <small>Không gửi thông tin cá nhân hoặc mã xác nhận.</small>
+            <small>
+              {tr(
+                'Không gửi thông tin cá nhân hoặc mã xác nhận.',
+                'Do not share personal data or verification codes.',
+              )}
+            </small>
           </div>
         </section>
       )}
@@ -254,7 +307,9 @@ export default function Assistant() {
         className="luna-launch"
         aria-expanded={open}
         aria-controls={open ? 'tpv-assistant' : undefined}
-        aria-label={open ? 'Thu gọn trợ lý' : 'Mở trợ lý TPV Auto'}
+        aria-label={
+          open ? tr('Thu gọn trợ lý', 'Minimize advisor') : tr('Mở trợ lý TPV Auto', 'Open TPV Auto advisor')
+        }
         onClick={() => toggle((v) => !v)}
       >
         {open ? (
@@ -262,7 +317,7 @@ export default function Assistant() {
         ) : (
           <>
             <Spark />
-            <span>Hỏi TPV</span>
+            <span>TPV AI</span>
           </>
         )}
       </button>

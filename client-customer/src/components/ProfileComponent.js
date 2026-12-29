@@ -1,3 +1,4 @@
+import { tr } from './Display';
 import { useContext, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi, useData, useSite, errorText, readFile } from './Portal';
@@ -7,12 +8,12 @@ import MyContext from '../contexts/MyContext';
 import money from '../utils/money';
 
 const states = {
-  waiting: 'Chờ cọc',
-  cancelled: 'Đã hủy',
-  expired: 'Hết hạn',
-  paid: 'Đã cọc',
-  review: 'Chờ đối soát',
-  completed: 'Đã bàn giao',
+  waiting: tr('Chờ cọc', 'Awaiting deposit'),
+  cancelled: tr('Đã hủy', 'Canceled'),
+  expired: tr('Hết hạn', 'Expired'),
+  paid: tr('Đã cọc', 'Deposit paid'),
+  review: tr('Chờ đối soát', 'Pending reconciliation'),
+  completed: tr('Đã bàn giao', 'Delivered'),
 };
 export default function Profile() {
   const { setCustomer } = useContext(MyContext);
@@ -31,7 +32,7 @@ export default function Profile() {
       const { avatar, ...customer } = await api('profile', 'patch', data);
       setCustomer(customer);
       reload();
-      say('Đã cập nhật hồ sơ.');
+      say(tr('Đã cập nhật hồ sơ.', 'Profile updated.'));
     } catch (e) {
       say(errorText(e));
     }
@@ -48,46 +49,50 @@ export default function Profile() {
       say(errorText(e));
     }
   }
-  if (!user) return <main className="hub">{error || 'Đang tải hồ sơ…'}</main>;
+  if (!user) return <main className="hub">{error || tr('Đang tải hồ sơ…', 'Loading profile…')}</main>;
   return (
     <main className="hub">
-      <h1>Xin chào, {user.name || user.username}</h1>
+      <h1>
+        {tr('Xin chào,', 'Welcome,')} {user.name || user.username}
+      </h1>
       <nav className="chips">
-        <Link to="/orders">Đơn hàng</Link>
-        <Link to="/requests">Lịch hẹn và yêu cầu</Link>
-        <Link to="/market">Tin của tôi</Link>
-        <Link to="/chat">Tin nhắn</Link>
+        <Link to="/orders">{tr('Đơn hàng', 'Orders')}</Link>
+        <Link to="/requests">{tr('Lịch hẹn và yêu cầu', 'Appointments and requests')}</Link>
+        <Link to="/market?mine=1">{tr('Tin của tôi', 'My posts')}</Link>
+        <Link to="/chat">{tr('Tin nhắn', 'Message')}</Link>
       </nav>
       <p role="status">{message || holds.error || activity.error}</p>
       <div className="hub-columns">
         <section>
-          <h2>Thông tin cá nhân</h2>
-          {user.avatar && <img className="avatar" src={user.avatar} alt="Ảnh đại diện" />}
+          <h2>{tr('Thông tin cá nhân', 'Personal details')}</h2>
+          {user.avatar && (
+            <img className="avatar" src={user.avatar} alt={tr('Ảnh đại diện', 'Profile photo')} />
+          )}
           <p>{user.email}</p>
           <form onSubmit={save}>
             <label>
-              Họ và tên
+              {tr('Họ và tên', 'Full name')}
               <input name="name" maxLength="100" defaultValue={user.name} required />
             </label>
             <label>
-              Số điện thoại
+              {tr('Số điện thoại', 'Phone number')}
               <input type="tel" name="phone" defaultValue={user.phone} />
             </label>
             <label>
-              Địa chỉ
+              {tr('Địa chỉ', 'Address')}
               <input name="address" maxLength="250" defaultValue={user.address} />
             </label>
             <label>
-              Ảnh đại diện · tối đa 500 KB
+              {tr('Ảnh đại diện · tối đa 500 KB', 'Profile photo · up to 500 KB')}
               <input name="avatar" type="file" accept="image/jpeg,image/png,image/webp" />
             </label>
-            <button className="tp-btn">Lưu thay đổi</button>
+            <button className="tp-btn">{tr('Lưu thay đổi', 'Save changes')}</button>
           </form>
         </section>
         <section>
-          <h2>Thông báo</h2>
+          <h2>{tr('Thông báo', 'Notifications')}</h2>
           {activity.data?.notices.some((n) => !n.read) && (
-            <button onClick={() => update('read')}>Đánh dấu đã đọc</button>
+            <button onClick={() => update('read')}>{tr('Đánh dấu đã đọc', 'Mark as read')}</button>
           )}
           {activity.data?.notices.map((n) => (
             <p className="notice" key={n._id}>
@@ -99,9 +104,9 @@ export default function Profile() {
               <small>{new Date(n.createdAt).toLocaleString('vi-VN')}</small>
             </p>
           ))}
-          {!activity.data?.notices.length && <p>Chưa có thông báo.</p>}
-          <h2>Giữ xe</h2>
-          {!holds.data?.length && <p>Chưa có lượt giữ xe.</p>}
+          {!activity.data?.notices.length && <p>{tr('Chưa có thông báo.', 'No notifications.')}</p>}
+          <h2>{tr('Giữ xe', 'Reservations')}</h2>
+          {!holds.data?.length && <p>{tr('Chưa có lượt giữ xe.', 'No reservations yet.')}</p>}
           {holds.data?.map((h) => (
             <div className="notice" key={h._id}>
               <b>
@@ -113,10 +118,14 @@ export default function Profile() {
               {h.state === 'waiting' && (
                 <>
                   <p>
-                    {h.method === 'desk' ? 'Đặt cọc tại quầy' : 'Thanh toán thử nghiệm'} trước{' '}
-                    {new Date(h.until).toLocaleString('vi-VN')}
+                    {h.method === 'desk'
+                      ? tr('Đặt cọc tại quầy', 'Pay deposit at dealership')
+                      : tr('Thanh toán thử nghiệm', 'Test payment')}{' '}
+                    {tr('trước', 'before')} {new Date(h.until).toLocaleString('vi-VN')}
                   </p>
-                  <button onClick={() => update(null, h._id)}>Hủy giữ xe</button>
+                  <button onClick={() => update(null, h._id)}>
+                    {tr('Hủy giữ xe', 'Cancel reservation')}
+                  </button>
                 </>
               )}
             </div>
@@ -128,8 +137,12 @@ export default function Profile() {
           activity.data?.[key].map((id) => cars.find((c) => c._id === id)).filter(Boolean) || [];
         return vehicles.length ? (
           <section key={key} className="tp-section">
-            <h2>{key === 'watch' ? 'Đang theo dõi giá' : 'Xe đã xem'}</h2>
-            {key === 'recent' && <button onClick={() => update('clear')}>Xóa lịch sử</button>}
+            <h2>
+              {key === 'watch' ? tr('Đang theo dõi giá', 'Price alerts') : tr('Xe đã xem', 'Recently viewed')}
+            </h2>
+            {key === 'recent' && (
+              <button onClick={() => update('clear')}>{tr('Xóa lịch sử', 'Clear history')}</button>
+            )}
             <VehicleGrid vehicles={vehicles} />
           </section>
         ) : null;

@@ -1,3 +1,5 @@
+import { tr } from './Display';
+import { Paints, preferred } from './VehicleInfo';
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useData, useApi, useSite, errorText } from './Portal';
@@ -6,7 +8,9 @@ import productImage from '../utils/productImage';
 import money from '../utils/money';
 
 export function Gallery({ car }) {
-  const [index, choose] = useState(0),
+  const [index, choose] = useState(() =>
+      Math.max(0, (car.gallery || []).indexOf(car.paints?.find((p) => p.name === preferred(car))?.photo) + 1),
+    ),
     dialog = useRef();
   const photos = [productImage(car), ...(car.gallery || []).map((id) => '/api/customer/gallery/' + id)];
   return (
@@ -15,25 +19,26 @@ export function Gallery({ car }) {
         <Save car={car} />
         <img src={photos[index]} alt={car.name} />
         <button className="zoom-car" onClick={() => dialog.current.showModal()}>
-          Phóng to ↗
+          {tr('Phóng to ↗', 'Zoom ↗')}
         </button>
       </div>
       {photos.length > 1 && (
         <div className="thumbs">
           {photos.map((src, i) => (
             <button key={src} aria-pressed={index === i} onClick={() => choose(i)}>
-              <img src={src} alt={'Góc nhìn ' + (i + 1)} />
+              <img src={src} alt={tr('Góc nhìn ', 'View ') + (i + 1)} />
             </button>
           ))}
         </div>
       )}
+      <Paints car={car} change={(photo) => choose((car.gallery || []).indexOf(photo) + 1)} />
       <dialog ref={dialog} className="zoom-dialog">
         <img src={photos[index]} alt={car.name} />
-        <button onClick={() => dialog.current.close()}>Đóng ×</button>
+        <button onClick={() => dialog.current.close()}>{tr('Đóng ×', 'Close ×')}</button>
       </dialog>
       {car.inspection && (
         <details className="inspection">
-          <summary>Biên bản kiểm tra xe</summary>
+          <summary>{tr('Biên bản kiểm tra xe', 'Inspection report')}</summary>
           <p>{car.inspection}</p>
         </details>
       )}
@@ -54,7 +59,7 @@ export function Availability({ car }) {
     if (signedIn)
       api('activity', 'patch', { action: 'view', product: car._id })
         .then(reload)
-        .catch(() => say('Chưa lưu được lịch sử xem.'));
+        .catch(() => say(tr('Chưa lưu được lịch sử xem.', 'Could not save browsing history.')));
   }, [signedIn, api, car._id, reload]);
   async function watch() {
     try {
@@ -82,44 +87,63 @@ export function Availability({ car }) {
     <div className="hub inset">
       {signedIn ? (
         <button disabled={!activity.data} onClick={watch}>
-          {watching ? '✓ Đang theo dõi giá · Bỏ theo dõi' : 'Nhận thông báo giảm giá'}
+          {watching
+            ? tr('✓ Đang theo dõi giá · Bỏ theo dõi', '✓ Price alert on · Unsubscribe')
+            : tr('Nhận thông báo giảm giá', 'Notify me of price drops')}
         </button>
       ) : (
-        <Link to="/login">Đăng nhập để theo dõi giá và giữ xe</Link>
+        <Link to="/login">
+          {tr('Đăng nhập để theo dõi giá và giữ xe', 'Sign in for price alerts and reservations')}
+        </Link>
       )}
       {stock.data && !hold && (
-        <p>{stock.data.count ? 'Còn ' + stock.data.count + ' xe trống' : 'Hiện không còn xe trống'}</p>
+        <p>
+          {stock.data.count
+            ? tr('Còn ', 'Currently ') + stock.data.count + tr(' xe trống', ' available')
+            : tr('Hiện không còn xe trống', 'Currently unavailable')}
+        </p>
       )}
       {signedIn && !hold && stock.data?.methods.length > 0 && (
         <details>
-          <summary>Giữ xe 15 phút · Cọc {money(stock.data.amount)}</summary>
+          <summary>
+            {tr('Giữ xe 15 phút · Cọc', 'Reserve for 15 min · Deposit')} {money(stock.data.amount)}
+          </summary>
           <form onSubmit={reserve}>
-            <select name="method" aria-label="Hình thức cọc">
+            <select name="method" aria-label={tr('Hình thức cọc', 'Deposit method')}>
               {stock.data.methods.map((m) => (
                 <option key={m} value={m}>
-                  {m === 'desk' ? 'Tại quầy' : m + ' · thử nghiệm'}
+                  {m === 'desk' ? tr('Tại quầy', 'At dealership') : m + tr(' · thử nghiệm', ' · test')}
                 </option>
               ))}
             </select>
-            <small>Giữ một xe riêng tại đại lý. Không cần đặt thêm qua giỏ hàng.</small>
+            <small>
+              {tr(
+                'Giữ một xe riêng tại đại lý. Không cần đặt thêm qua giỏ hàng.',
+                'Reserve one vehicle at the dealership. No additional cart order needed.',
+              )}
+            </small>
             <button className="tp-btn" disabled={busy}>
-              Xác nhận giữ xe
+              {tr('Xác nhận giữ xe', 'Confirm reservation')}
             </button>
           </form>
         </details>
       )}
       {hold && (
         <div className="notice">
-          <b>Đã giữ xe đến {new Date(hold.until).toLocaleTimeString('vi-VN')}</b>
+          <b>
+            {tr('Đã giữ xe đến', 'Reserved until')} {new Date(hold.until).toLocaleTimeString('vi-VN')}
+          </b>
           {hold.url ? (
             <>
-              <img src={hold.qr} alt="QR mở trang thử nghiệm" />
-              <a href={hold.url}>Thanh toán thử nghiệm</a>
+              <img src={hold.qr} alt={tr('QR mở trang thử nghiệm', 'Test payment QR code')} />
+              <a href={hold.url}>{tr('Thanh toán thử nghiệm', 'Test payment')}</a>
             </>
           ) : (
-            <p>Mã tại quầy {hold._id}</p>
+            <p>
+              {tr('Mã tại quầy', 'Dealership code')} {hold._id}
+            </p>
           )}
-          <Link to="/profile">Kiểm tra trạng thái hoặc hủy</Link>
+          <Link to="/profile">{tr('Kiểm tra trạng thái hoặc hủy', 'Check status or cancel')}</Link>
         </div>
       )}
       <span role="status">{message || stock.error}</span>
@@ -134,11 +158,11 @@ export function Fees({ price }) {
   const valid = rate !== '' && fixed !== '' && +rate >= 0 && +rate <= 100 && +fixed >= 0;
   return (
     <section className="tp-finance">
-      <h2>Dự tính chi phí lăn bánh</h2>
+      <h2>{tr('Dự tính chi phí lăn bánh', 'On-road cost estimate')}</h2>
       <div className="tp-filters">
         {fees.length > 0 && (
           <label>
-            Khu vực
+            {tr('Khu vực', 'Region')}
             <select
               defaultValue=""
               onChange={(e) => {
@@ -147,7 +171,7 @@ export function Fees({ price }) {
                 setFixed(f || '');
               }}
             >
-              <option value="">Tự nhập</option>
+              <option value="">{tr('Tự nhập', 'Custom')}</option>
               {fees.map((c) => (
                 <option key={c._id} value={c.body}>
                   {c.title}
@@ -157,7 +181,7 @@ export function Fees({ price }) {
           </label>
         )}
         <label>
-          Trước bạ (%)
+          {tr('Trước bạ (%)', 'Registration (%)')}
           <input
             type="number"
             value={rate}
@@ -168,16 +192,21 @@ export function Fees({ price }) {
           />
         </label>
         <label>
-          Phí khác và bảo hiểm (đồng)
+          {tr('Phí khác và bảo hiểm (đồng)', 'Other fees and insurance (VND)')}
           <input type="number" min="0" value={fixed} onChange={(e) => setFixed(e.target.value)} />
         </label>
       </div>
       <p>
         {valid
-          ? 'Tạm tính ' + money(Math.round(price * (1 + rate / 100) + Number(fixed)))
-          : 'Nhập tỷ lệ và tổng phí để tính.'}
+          ? tr('Tạm tính ', 'Subtotal ') + money(Math.round(price * (1 + rate / 100) + Number(fixed)))
+          : tr('Nhập tỷ lệ và tổng phí để tính.', 'Enter the rate and total fees to calculate.')}
       </p>
-      <small>Minh họa theo giá niêm yết và thông tin nhập, cần xác nhận với đại lý.</small>
+      <small>
+        {tr(
+          'Minh họa theo giá niêm yết và thông tin nhập, cần xác nhận với đại lý.',
+          'Estimate based on list price and your inputs. Confirm with the dealer.',
+        )}
+      </small>
     </section>
   );
 }
@@ -190,22 +219,26 @@ export function Slots({ today }) {
   return (
     <>
       <label className="wide">
-        Ngày muốn lái thử *
+        {tr('Ngày muốn lái thử *', 'Preferred test drive date *')}
         <input name="preferredDate" type="date" min={today} onChange={(e) => set(e.target.value)} required />
       </label>
       <label>
-        Chi nhánh
+        {tr('Chi nhánh', 'Branch')}
         <select required name="branch" value={data?.branch || ''} onChange={(e) => select(e.target.value)}>
-          <option value="">Chọn ngày trước</option>
+          <option value="">{tr('Chọn ngày trước', 'Choose a date first')}</option>
           {data?.branches.map((b) => (
             <option key={b}>{b}</option>
           ))}
         </select>
       </label>
       <label>
-        Giờ hẹn
+        {tr('Giờ hẹn', 'Time slot')}
         <select key={date + branch} required name="slot">
-          <option value="">{data && !data.slots.length ? 'Hết chỗ, chọn ngày khác' : 'Chọn giờ'}</option>
+          <option value="">
+            {data && !data.slots.length
+              ? tr('Hết chỗ, chọn ngày khác', 'Fully booked, choose another date')
+              : tr('Chọn giờ', 'Choose time')}
+          </option>
           {data?.slots.map((s) => (
             <option key={s}>{s}</option>
           ))}
@@ -213,7 +246,7 @@ export function Slots({ today }) {
       </label>
       {date && (
         <button className="wide" type="button" onClick={reload}>
-          {error} Cập nhật khung giờ
+          {error} {tr('Cập nhật khung giờ', 'Refresh slots')}
         </button>
       )}
     </>
@@ -225,23 +258,28 @@ export function Valuation() {
     [years, age] = useState(3);
   return (
     <details className="wide inspection">
-      <summary>Ước tính giá xe cũ</summary>
+      <summary>{tr('Ước tính giá xe cũ', 'Used car valuation')}</summary>
       <label>
-        Giá xe khi mua (đồng)
+        {tr('Giá xe khi mua (đồng)', 'Purchase price (VND)')}
         <input type="number" min="0" value={price} onChange={(e) => set(e.target.value)} />
       </label>
       <label>
-        Số năm sử dụng
+        {tr('Số năm sử dụng', 'Years of use')}
         <input type="number" min="0" max="100" value={years} onChange={(e) => age(e.target.value)} />
       </label>
       <label>
-        Khấu hao giả định mỗi năm (%)
+        {tr('Khấu hao giả định mỗi năm (%)', 'Assumed annual depreciation (%)')}
         <input type="number" min="0" max="100" value={rate} onChange={(e) => change(e.target.value)} />
       </label>
       {price > 0 && rate >= 0 && rate <= 100 && years >= 0 && (
         <b>{money(Math.round(price * Math.pow(1 - rate / 100, years)))}</b>
       )}
-      <p>Minh họa theo khấu hao bạn chọn. Giá thu mua còn phụ thuộc tình trạng thực tế và số km.</p>
+      <p>
+        {tr(
+          'Minh họa theo khấu hao bạn chọn. Giá thu mua còn phụ thuộc tình trạng thực tế và số km.',
+          'Estimated using your depreciation rate. Actual offers depend on mileage and condition.',
+        )}
+      </p>
     </details>
   );
 }

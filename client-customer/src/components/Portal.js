@@ -1,3 +1,4 @@
+import { tr } from './Display';
 import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
@@ -15,7 +16,9 @@ export function useApi() {
   );
 }
 export const errorText = (e) =>
-  e.response?.data?.message || e.userMessage || 'Chưa thể kết nối. Hãy thử lại.';
+  e.response?.data?.message ||
+  e.userMessage ||
+  tr('Chưa thể kết nối. Hãy thử lại.', 'Could not connect. Please try again.');
 export function useData(path, interval = 0) {
   const api = useApi();
   const [state, set] = useState({});
@@ -61,7 +64,10 @@ export function Portal({ children }) {
 }
 export function readFile(file) {
   if (!file?.size) return Promise.resolve(undefined);
-  if (file.size > 512000) return Promise.reject({ userMessage: 'Vui lòng chọn ảnh tối đa 500 KB.' });
+  if (file.size > 512000)
+    return Promise.reject({
+      userMessage: tr('Vui lòng chọn ảnh tối đa 500 KB.', 'Select a photo up to 500 KB.'),
+    });
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result.split(',')[1]);
@@ -96,7 +102,7 @@ export function Google() {
       });
       window.google.accounts.id.renderButton(target.current, { theme: 'outline', size: 'large' });
     };
-    script.onerror = () => fail('Không thể tải đăng nhập Google.');
+    script.onerror = () => fail(tr('Không thể tải đăng nhập Google.', 'Could not load Google sign-in.'));
     document.head.appendChild(script);
     return () => script.remove();
   }, [google, api, context]);
@@ -128,17 +134,17 @@ export function Reset() {
   }
   return (
     <main className="hub narrow">
-      <h1>Đặt lại mật khẩu</h1>
+      <h1>{tr('Đặt lại mật khẩu', 'Reset password')}</h1>
       {step < 2 && (
         <form onSubmit={submit}>
           <label>
-            Email đã đăng ký
+            {tr('Email đã đăng ký', 'Registered email')}
             <input name="email" type="email" readOnly={step === 1} required />
           </label>
           {step === 1 && (
             <>
               <label>
-                Mã xác nhận
+                {tr('Mã xác nhận', 'Verification code')}
                 <input
                   name="code"
                   autoComplete="one-time-code"
@@ -148,13 +154,13 @@ export function Reset() {
                 />
               </label>
               <label>
-                Mật khẩu mới
+                {tr('Mật khẩu mới', 'New password')}
                 <input type="password" autoComplete="new-password" minLength="8" name="password" required />
               </label>
             </>
           )}
           <button className="tp-btn" disabled={busy}>
-            {step ? 'Đổi mật khẩu' : 'Gửi mã xác nhận'}
+            {step ? tr('Đổi mật khẩu', 'Change password') : tr('Gửi mã xác nhận', 'Send code')}
           </button>
           {step === 1 && (
             <button
@@ -164,13 +170,13 @@ export function Reset() {
                 say('');
               }}
             >
-              Nhập lại email hoặc gửi lại mã
+              {tr('Nhập lại email hoặc gửi lại mã', 'Re-enter email or resend code')}
             </button>
           )}
         </form>
       )}
       <p role="status">{message}</p>
-      <Link to="/login">Quay lại đăng nhập</Link>
+      <Link to="/login">{tr('Quay lại đăng nhập', 'Back to sign-in')}</Link>
     </main>
   );
 }
@@ -200,13 +206,18 @@ export function Chat() {
   }
   return (
     <main className="hub narrow">
-      <h1>Trò chuyện với TPV</h1>
-      <p>Để lại câu hỏi. Bạn sẽ được thông báo khi nhân viên phản hồi.</p>
+      <h1>{tr('Trò chuyện với TPV', 'Chat with TPV')}</h1>
+      <p>
+        {tr(
+          'Để lại câu hỏi. Bạn sẽ được thông báo khi nhân viên phản hồi.',
+          'Leave a question. We will notify you when our team replies.',
+        )}
+      </p>
       <div className="messages" ref={list}>
         {data?.map((m) => (
           <div key={m._id} className={m.staff ? '' : 'mine'}>
             <small>
-              {m.staff ? 'TPV Auto' : 'Bạn'} · {new Date(m.createdAt).toLocaleString('vi-VN')}
+              {m.staff ? 'TPV Auto' : tr('Bạn', 'You')} · {new Date(m.createdAt).toLocaleString('vi-VN')}
             </small>
             <br />
             {m.text}
@@ -215,14 +226,14 @@ export function Chat() {
       </div>
       <form onSubmit={send}>
         <textarea
-          aria-label="Tin nhắn"
+          aria-label={tr('Tin nhắn', 'Message')}
           name="text"
-          placeholder="Bạn muốn hỏi về xe nào?"
+          placeholder={tr('Bạn muốn hỏi về xe nào?', 'Which car are you interested in?')}
           maxLength="1000"
           required
         />
         <button className="tp-btn" disabled={busy}>
-          Gửi tin nhắn
+          {tr('Gửi tin nhắn', 'Send message')}
         </button>
       </form>
       <p role="status">{message || error}</p>
