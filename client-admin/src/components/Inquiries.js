@@ -10,7 +10,7 @@ const statuses = {
   closed: tr('Đã đóng', 'Closed'),
 };
 const types = {
-  part: tr('Báo giá phụ tùng', 'Parts quote'),
+  part: tr('Đặt mua phụ tùng', 'Parts request'),
   service: tr('Hẹn xưởng', 'Workshop appointment'),
   sell: tr('Bán xe', 'Sell'),
   exchange: tr('Đổi xe', 'Trade in'),
@@ -128,6 +128,10 @@ export default function Inquiries() {
                       </td>
                       <td>
                         {row.target?.name || '—'}{row.quantity && ' × ' + row.quantity}
+                        {row.target?.sku && <small className="d-block">{row.target.sku}</small>}
+                        {row.type === 'part' && row.target?.price && row.quantity && (
+                          <strong className="d-block">{tr('Tạm tính', 'Subtotal')} · {(row.target.price * row.quantity).toLocaleString('vi-VN')} ₫</strong>
+                        )}
                         {row.target?.price && (
                           <small className="d-block">{row.target.price.toLocaleString()} ₫</small>
                         )}

@@ -63,10 +63,41 @@ test('managers can publish a part with its price and switch to long-form news', 
   fill(screen.getByLabelText('Tiêu đề'), 'Mâm xe');
   fill(screen.getByLabelText('Nội dung'), 'Mô tả');
   fill(screen.getByLabelText('Mã phụ tùng'), 'P100');
-  fill(screen.getByLabelText(/Giá tham khảo/), '100000');
-  fireEvent.click(screen.getByRole('button', { name: 'Đăng mới' }));
+  fill(screen.getByLabelText(/Giá niêm yết/), '100000');
+  expect(screen.getByLabelText(/Ảnh ·/)).toBeRequired();
+  const form = screen.getByRole('button', { name: 'Đăng mới' }).form;
+  const file = new File(['preview'], 'wheel.jpg', {type:'image/jpeg'});
+  const OriginalFormData = window.FormData;
+  const values = new OriginalFormData(form);
+  values.set('image', file);
+  const mock = jest.spyOn(window,'FormData').mockImplementation(() => values);
+  fireEvent.submit(form);
+  mock.mockRestore();
   await waitFor(() => expect(axios).toHaveBeenCalledWith(expect.objectContaining({
     url:'/api/admin/content', method:'post',
-    data:expect.objectContaining({ kind:'part', sku:'P100', price:'100000', title:'Mâm xe' }),
+    data:expect.objectContaining({ kind:'part', sku:'P100', price:'100000', title:'Mâm xe', image:'cHJldmlldw==' }),
   })));
+});
+
+test('the articles page saves a draft and can publish directly from admin', async () => {
+  open('admin','news');
+  const status = await screen.findByLabelText(/Trạng thái bài viết/);
+  expect(status).toHaveValue('draft');
+  expect(screen.queryByLabelText(/Giá niêm yết/)).toBeNull();
+  fireEvent.change(screen.getByLabelText('Tiêu đề'),{target:{value:'TPV Auto'}});
+  fireEvent.change(screen.getByLabelText('Chuyên mục'),{target:{value:'Tin tức'}});
+  fireEvent.change(screen.getByLabelText('Nội dung'),{target:{value:'Bài viết mới'}});
+  fireEvent.change(status,{target:{value:'published'}});
+  fireEvent.click(screen.getByText('Lưu bài viết'));
+  await waitFor(() => expect(axios).toHaveBeenCalledWith(expect.objectContaining({
+    data:expect.objectContaining({kind:'news',publicationState:'published',body:'Bài viết mới'}),
+  })));
+});
+
+test('service editor requires a price and photo', async () => {
+  open('manager','services');
+  expect(await screen.findByLabelText(/Giá niêm yết/)).toBeRequired();
+  expect(screen.getByLabelText(/Ảnh ·/)).toBeRequired();
+  expect(screen.queryByLabelText(/Mã phụ tùng/)).toBeNull();
+  expect(screen.queryByRole('link',{name:'Nhân viên'})).toBeNull();
 });

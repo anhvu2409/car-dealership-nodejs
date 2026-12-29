@@ -44,6 +44,14 @@ const groups = [
     ],
   ],
   [
+    tr('Sản phẩm & bài viết', 'Products & articles'),
+    [
+      ['ops/parts', tr('Phụ tùng', 'Parts'), 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20m0 6a4 4 0 1 0 0 8a4 4 0 1 0 0-8', 1],
+      ['ops/services', tr('Dịch vụ & nâng cấp', 'Services & upgrades'), 'M20 3l-5 5 1 3 3 1 3-3a7 7 0 0 1-9 6l-7 7-4-4 7-7a7 7 0 0 1 11-8Z', 1],
+      ['ops/news', tr('Bài viết', 'Articles'), 'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5', 1],
+    ],
+  ],
+  [
     tr('Quản lý', 'Management'),
     [
       ['ops/posts', tr('Duyệt bài', 'Moderation'), 'M4 5h16v15H4zM8 12l3 3 6-6', 1],

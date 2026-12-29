@@ -1,5 +1,5 @@
 import { tr } from './Display';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Field, Rows, useOps, when, amount } from './OpsUI';
 import { Fleet, Holds } from './Fleet';
@@ -355,16 +355,46 @@ function Vouchers() {
     </>
   );
 }
-function Content() {
+const fixedKinds = { parts: 'part', services: 'service', news: 'news' };
+
+function PhotoInput({ item, catalogue }) {
+  const [file, pick] = useState();
+  const [url, preview] = useState('');
+  useEffect(() => {
+    if (!file) return;
+    const src = URL.createObjectURL(file);
+    preview(src);
+    return () => URL.revokeObjectURL(src);
+  }, [file]);
+  const src = (file && url) || item.image || item.cover;
+  return (
+    <div className="publish-photo">
+      {src && <img src={src} alt={tr('Xem trước ảnh', 'Image preview')} />}
+      <Field
+        name="image"
+        label={tr('Ảnh · tối đa 500 KB', 'Photo · up to 500 KB')}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        optional={!catalogue || Boolean(item.image || item.cover)}
+        onChange={(e) => pick(e.target.files[0])}
+      />
+    </div>
+  );
+}
+
+function Content({ section }) {
+  const fixed = fixedKinds[section];
+  const [revision, reset] = useState(0);
   const { data, status, send, submit, busy } = useOps('content');
   const [item, edit] = useState({});
-  const [kind, setKind] = useState('banner');
-  const [filter, setFilter] = useState('');
+  const [kind, setKind] = useState(fixed || 'banner');
+  const [filter, setFilter] = useState(fixed || '');
   const catalogue = kind === 'part' || kind === 'service';
   const publication = catalogue || kind === 'news';
   function choose(row = {}) {
     edit(row);
-    setKind(row.kind || 'banner');
+    setKind(row.kind || fixed || 'banner');
+    reset((n) => n + 1);
   }
   const kinds = {
     banner: 'Banner',
@@ -379,19 +409,21 @@ function Content() {
   return (
     <>
       {status}
-      <p>
+      {fixed ? <p>{kind === 'news'
+        ? tr('Soạn bài, lưu nháp hoặc đăng lên trang Tin tức. Chỉ bài đã đăng mới hiển thị cho khách.', 'Write, save a draft or publish. Only published articles appear in News.')
+        : tr('Đăng ảnh và giá theo đồng Việt Nam. Giá hiển thị trên danh sách và trang chi tiết.', 'Add a photo and a price in VND. Prices appear in the list and on the detail page.')}</p> : <p>
         {tr(
           'Logo dùng đúng tên hãng trong kho. Chi nhánh dùng tên, địa chỉ và liên kết bản đồ. Với chi phí lăn bánh, nhập khu vực vào tiêu đề, nhập phần trăm và phí cố định cách nhau bằng dấu phẩy vào nội dung.',
           'Use the exact brand name for logos. Enter name, address and map link for branches. For on-road costs use the region as title and separate the rate and fixed fee with a comma in the body.',
         )}
-      </p>
-      <form key={item._id || 'new'} onSubmit={submit('content', 'post', { id: item._id }, () => {
+      </p>}
+      <form key={revision} className={publication ? 'publish-form' : undefined} onSubmit={submit('content', 'post', { id: item._id }, () => {
         setFilter(kind);
         choose();
       })}>
-        <Field name="kind" label={tr('Loại', 'Type')} value={kind}
+        {fixed ? <input type="hidden" name="kind" value={fixed} /> : <Field name="kind" label={tr('Loại', 'Type')} value={kind}
           options={item._id ? { [kind]: kinds[kind] } : kinds}
-          onChange={(e) => setKind(e.target.value)} />
+          onChange={(e) => setKind(e.target.value)} />}
         {publication && (
           <Field name="topic" label={tr('Chuyên mục', 'Category')} value={item.topic} maxLength="60"
             placeholder={kind === 'service' ? tr('Sửa chữa, Nâng cấp…', 'Repair, Upgrades…') : tr('Nhóm nội dung', 'Topic')} />
@@ -400,8 +432,8 @@ function Content() {
           <Field name="sku" label={tr('Mã phụ tùng', 'Part number')} maxLength="60" optional value={item.sku} />
         )}
         {catalogue && (
-          <Field name="price" label={tr('Giá tham khảo (₫) · để trống nếu cần báo giá', 'Indicative price (VND) · blank for quote')}
-            type="number" min="1" max="1000000000000" optional value={item.price} />
+          <Field name="price" label={tr('Giá niêm yết (₫)', 'List price (VND)')}
+            type="number" step="1" min="1" max="1000000000000" value={item.price} />
         )}
         <Field name="title" label={tr('Tiêu đề', 'Title')} maxLength="120" value={item.title} />
         {kind === 'brand' && <Field
@@ -424,7 +456,7 @@ function Content() {
           style={kind === 'news' ? { minHeight: 240 } : undefined}
           maxLength={kind === 'news' ? 20000 : 3000}
           label={tr('Nội dung', 'Body')}
-          optional
+          optional={!publication}
           value={item.body}
         />
         {publication && (
@@ -441,27 +473,28 @@ function Content() {
           optional
           value={item.link}
         />
-        <Field
-          name="image"
-          label={tr('Ảnh · tối đa 500 KB', 'Photo · up to 500 KB')}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          optional
-        />
-        <button disabled={busy}>{item._id ? tr('Cập nhật và đăng', 'Update and publish') : tr('Đăng mới', 'Publish')}</button>
+        <PhotoInput item={item} catalogue={catalogue} />
+        {kind === 'news' && (
+          <Field name="publicationState" label={tr('Trạng thái bài viết', 'Article status')}
+            options={{ draft: tr('Bản nháp', 'Draft'), published: tr('Đăng công khai', 'Publish') }}
+            value={item.visible ? 'published' : 'draft'} />
+        )}
+        <button disabled={busy}>{kind === 'news'
+          ? tr('Lưu bài viết', 'Save article')
+          : item._id ? tr('Cập nhật và đăng', 'Update and publish') : tr('Đăng mới', 'Publish')}</button>
         {item._id && (
           <button type="button" onClick={() => choose()}>
             {tr('Hủy chỉnh sửa', 'Cancel edit')}
           </button>
         )}
       </form>
-      <label>
+      {!fixed && <label>
         {tr('Lọc nội dung', 'Filter content')}
         <select value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="">{tr('Tất cả', 'All')}</option>
           {Object.entries(kinds).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
-      </label>
+      </label>}
       <Rows list={data?.filter((row) => !filter || row.kind === filter)}>
         {(r) => (
           <>
@@ -469,8 +502,12 @@ function Content() {
             {r.topic && ' · ' + r.topic}
             {r.sku && ' · ' + r.sku}
             {r.price && ' · ' + amount(r.price)}
-            {!r.visible && <strong> · {tr('Đang ẩn', 'Hidden')}</strong>}
-            {r.image && <img src={r.image} alt="" />}
+            {!r.visible && <strong> · {r.kind === 'news' ? tr('Bản nháp', 'Draft') : tr('Đang ẩn', 'Hidden')}</strong>}
+            {(r.image || r.cover) && <img src={r.image || r.cover} alt="" />}
+            {r.visible && Object.keys(fixedKinds).some((s) => fixedKinds[s] === r.kind) && (
+              <a href={'/' + Object.keys(fixedKinds).find((s) => fixedKinds[s] === r.kind) + '/' + r._id}
+                target="_blank" rel="noreferrer">{tr('Xem trên web', 'View live')} ↗</a>
+            )}
             <button
               onClick={() => {
                 choose(r);
@@ -479,8 +516,8 @@ function Content() {
             >
               {tr('Sửa', 'Edit')}
             </button>
-            <button onClick={() => send('content/' + r._id, { visible: !r.visible })}>
-              {r.visible ? tr('Ẩn', 'Hide') : tr('Hiện', 'Show')}
+            <button disabled={busy} onClick={() => send('content/' + r._id, { visible: !r.visible })}>
+              {r.visible ? tr('Ẩn', 'Hide') : r.kind === 'news' ? tr('Đăng bài', 'Publish article') : tr('Hiện', 'Show')}
             </button>
           </>
         )}
@@ -495,6 +532,9 @@ const sections = {
   fleet: [tr('Hồ sơ xe và VIN', 'Vehicle records and VINs'), Fleet],
   holds: [tr('Giữ xe', 'Reservations'), Holds],
   posts: [tr('Duyệt bài', 'Moderation'), Posts],
+  parts: [tr('Phụ tùng', 'Parts'), Content],
+  services: [tr('Dịch vụ & nâng cấp', 'Services & upgrades'), Content],
+  news: [tr('Bài viết', 'Articles'), Content],
   content: [tr('Nội dung', 'Content'), Content],
   vouchers: [tr('Mã giảm giá', 'Promo code'), Vouchers],
   staff: [tr('Nhân viên', 'Staff'), Staff],
@@ -503,9 +543,12 @@ const sections = {
 export default function Operations({ role }) {
   const { section } = useParams();
 
-  const allowed = Object.keys(sections).filter((key, i) =>
-    role === 'moderator' ? key === 'posts' : role === 'admin' || i < (role === 'manager' ? 8 : 3),
-  );
+  const allowed = Object.keys(sections).filter((key) => {
+    if (role === 'admin') return true;
+    if (role === 'manager') return !['staff', 'audit'].includes(key);
+    if (role === 'moderator') return key === 'posts';
+    return ['calendar', 'crm', 'chat'].includes(key);
+  });
   const active = allowed.includes(section) ? section : allowed[0];
   const [label, Panel] = sections[active];
   return (
@@ -518,7 +561,7 @@ export default function Operations({ role }) {
         ))}
       </nav>
       <h2>{label}</h2>
-      <Panel role={role} />
+      <Panel key={active} role={role} section={active} />
     </main>
   );
 }

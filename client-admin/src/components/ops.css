@@ -121,3 +121,30 @@
     print-color-adjust: exact;
   }
 }
+
+.ops .publish-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  align-items: start;
+}
+.ops .publish-form > label:has(textarea),
+.ops .publish-form details, .ops .publish-photo {
+  grid-column: 1 / -1;
+}
+.ops .publish-form .publish-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border: 1px dashed #8193a7;
+  border-radius: 12px;
+  padding: 12px;
+}
+.ops .publish-photo img {
+  width: min(100%, 210px);
+  max-height: 145px;
+  border-radius: 10px;
+}
+.ops .publish-form > button { align-self: end; }
+@media(max-width:700px) {
+  .ops .publish-form {grid-template-columns: minmax(0,1fr);}
+}
