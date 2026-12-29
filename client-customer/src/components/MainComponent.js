@@ -1,6 +1,6 @@
 import { tr } from './Display';
 import Assistant from './Assistant';
-import { Portal, Chat, Reset } from './Portal';
+import { Portal, Reset } from './Portal';
 import Market from './Market';
 import MyInquiries from './MyInquiries';
 import React, { Component } from 'react';
@@ -37,16 +37,7 @@ class Main extends Component {
               <Route path="/parts/:id?" element={<Workshop kind="part" />} />
               <Route path="/services/:id?" element={<Workshop kind="service" />} />
               <Route path="/news/:id?" element={<Workshop kind="news" />} />
-              <Route
-                path="/chat"
-                element={
-                  this.context.token ? (
-                    <Chat />
-                  ) : (
-                    <Navigate replace to="/login" state={{ returnTo: '/chat' }} />
-                  )
-                }
-              />
+              <Route path="/chat" element={<Navigate replace to="/home?chat=staff" />} />
               <Route path="/" element={<Navigate replace to="/home" />} />
               <Route path="/inventory" element={<Product />} />
               <Route path="/saved" element={<Product onlySaved />} />

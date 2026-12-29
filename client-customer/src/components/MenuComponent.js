@@ -64,7 +64,6 @@ export default function Menu() {
                 <Link className="ws-overflow ws-collapse" to="/exchange">{tr('Trao đổi', 'Trade in')}</Link>
                 <Link className="ws-overflow ws-compact" to="/news">{tr('Tin tức', 'News')}</Link>
                 <Link to="/market?post=1">{tr('Đăng bán xe cũ', 'List a used car')}</Link>
-                <Link to="/chat">{tr('Chat trực tuyến', 'Live chat')}</Link>
                 <Link to="/drive">{tr('Đăng ký lái thử', 'Book a test drive')}</Link>
                 <Link to="/compare">
                   {tr('So sánh (', 'Compare (')}

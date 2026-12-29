@@ -195,7 +195,7 @@ export function Reset() {
     </main>
   );
 }
-export function ChatThread({ embedded = false, active = true }) {
+export function ChatThread({ active = true }) {
   const { setToken } = useContext(MyContext);
   const { data, error, status, reload } = useData(active ? 'chat' : null, 5000);
   const api = useApi();
@@ -207,8 +207,8 @@ export function ChatThread({ embedded = false, active = true }) {
   const newest = data?.[data.length - 1]?._id;
 
   useEffect(() => {
-    if (active && embedded) input.current?.focus();
-  }, [active, embedded]);
+    if (active) input.current?.focus();
+  }, [active]);
   useEffect(() => {
     if (status === 401) setToken('');
   }, [setToken, status]);
@@ -269,42 +269,24 @@ export function ChatThread({ embedded = false, active = true }) {
         {error && (
           <p role="alert">
             {error}{' '}
-            <button type="button" className={embedded ? 'luna-retry' : 'tp-btn'} onClick={reload}>
+            <button type="button" className="luna-retry" onClick={reload}>
               {tr('Thử lại', 'Retry')}
             </button>
           </p>
         )}
       </div>
-      <div className={embedded ? 'luna-compose' : undefined}>
+      <div className="luna-compose">
         {failure && <p role="alert">{failure}</p>}
         <form onSubmit={send}>
-          {embedded ? <input {...field} autoComplete="off" /> : <textarea {...field} />}
-          <button className={embedded ? undefined : 'tp-btn'} disabled={busy || !draft.trim()} aria-label={sendLabel}>
-            {embedded ? <Icon name="arrow" size={20} /> : sendLabel}
+          <input {...field} autoComplete="off" />
+          <button disabled={busy || !draft.trim()} aria-label={sendLabel}>
+            <Icon name="arrow" size={20} />
           </button>
         </form>
-        {embedded && (
-          <small role="status">
-            {busy ? tr('Đang gửi…', 'Sending…') : tr('Bạn sẽ được thông báo khi nhân viên trả lời.', 'We’ll notify you when our team replies.')}
-          </small>
-        )}
+        <small role="status">
+          {busy ? tr('Đang gửi…', 'Sending…') : tr('Bạn sẽ được thông báo khi nhân viên trả lời.', 'We’ll notify you when our team replies.')}
+        </small>
       </div>
     </>
-  );
-}
-
-export function Chat() {
-  const { token } = useContext(MyContext);
-  return (
-    <main className="hub narrow">
-      <h1>{tr('Trò chuyện với TPV', 'Chat with TPV')}</h1>
-      <p>
-        {tr(
-          'Để lại câu hỏi. Bạn sẽ được thông báo khi nhân viên phản hồi.',
-          'Leave a question. We will notify you when our team replies.',
-        )}
-      </p>
-      <ChatThread key={token} />
-    </main>
   );
 }

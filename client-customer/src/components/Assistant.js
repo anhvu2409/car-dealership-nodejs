@@ -3,7 +3,7 @@ import MyContext from '../contexts/MyContext';
 import { ChatThread } from './Portal';
 import Login from './LoginComponent';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useShowroom, Icon, fuelName, bodyName } from './Showroom';
 import productImage from '../utils/productImage';
@@ -66,7 +66,8 @@ function Result({ reply, close }) {
   );
 }
 export default function Assistant() {
-  const { pathname } = useLocation();
+  const { pathname, search, state } = useLocation();
+  const navigate = useNavigate();
   const { token } = useContext(MyContext);
   const [staff, setStaff] = useState(false);
   const { cars } = useShowroom();
@@ -85,6 +86,14 @@ export default function Assistant() {
     last.current = [];
     toggle(false);
   }, [pathname]);
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    if (params.get('chat') !== 'staff') return;
+    setStaff(true);
+    toggle(true);
+    params.delete('chat');
+    navigate({ pathname, search: params.toString() }, { replace: true, state });
+  }, [pathname, search, state, navigate]);
   useEffect(() => () => active.current?.abort(), []);
   useEffect(() => {
     if (!open || staff) return;
@@ -166,7 +175,6 @@ export default function Assistant() {
       }
     }
   }
-  if (pathname === '/chat') return null;
   return (
     <div
       className="luna"
@@ -225,7 +233,7 @@ export default function Assistant() {
           </button>
         </header>
         {token ? (
-          <ChatThread key={token} embedded active={open && staff} />
+          <ChatThread key={token} active={open && staff} />
         ) : (
           open && staff && <Login embedded />
         )}

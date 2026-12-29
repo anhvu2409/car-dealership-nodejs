@@ -69,7 +69,7 @@ export default function Profile() {
         <Link to="/orders">{tr('Đơn hàng', 'Orders')}</Link>
         <Link to="/requests">{tr('Lịch hẹn và yêu cầu', 'Appointments and requests')}</Link>
         <Link to="/market?mine=1">{tr('Tin của tôi', 'My posts')}</Link>
-        <Link to="/chat">{tr('Tin nhắn', 'Message')}</Link>
+        <Link to="?chat=staff">{tr('Tin nhắn', 'Message')}</Link>
       </nav>
       <p role="status">{message || holds.error || activity.error}</p>
       <div className="hub-columns">

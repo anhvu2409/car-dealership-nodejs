@@ -172,3 +172,19 @@ test('expired session hides private messages and offers sign-in without redirect
   expect(screen.getByText('/inventory')).toBeInTheDocument();
   expect(screen.queryByLabelText('Tin nhắn')).toBeNull();
 });
+
+test('message links open the staff popup and preserve the current page and other query parameters', async () => {
+  axios.mockResolvedValueOnce({ data: [reply] });
+  render(
+    <MemoryRouter initialEntries={['/product/abc?paint=red&chat=staff']}>
+      <Session initial="member" />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText(reply.text)).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: 'Nhân viên TPV Auto' })).toBeInTheDocument();
+  expect(screen.getByText('/product/abc?paint=red')).toBeInTheDocument();
+  click('Thu gọn trợ lý');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  await act(async () => click('Mở chat nhân viên'));
+  expect(screen.getByRole('dialog', { name: 'Nhân viên TPV Auto' })).toBeInTheDocument();
+});
