@@ -1,5 +1,6 @@
 import { tr } from './Display';
 import PaintEditor from './PaintEditor';
+import SpinEditor from './SpinEditor';
 import { useState } from 'react';
 import { Field, Rows, useOps, amount, when } from './OpsUI';
 
@@ -109,6 +110,7 @@ export function Fleet() {
           />
           <button disabled={cars.busy}>{tr('Thêm ảnh', 'Add photo')}</button>
         </form>
+        <SpinEditor car={car} cars={cars} />
         <PaintEditor
           key={JSON.stringify([car.gallery, car.paints])}
           car={car}

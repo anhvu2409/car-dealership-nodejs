@@ -1,0 +1,103 @@
+.tp-photo .spin-launch {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 32px;
+  color: #fff;
+  background: #c93808;
+  box-shadow: 0 4px 14px #932b0626;
+  font-size: 14px;
+  font-weight: 700;
+}
+.tp-photo .spin-launch:hover { background: #a32b04; }
+.spin-dialog {
+  color-scheme: light;
+  color: #192739;
+  background: #fff;
+  width: min(960px, 96vw);
+  max-height: 96dvh;
+  max-width: 96vw;
+  padding: 0;
+  border-radius: 22px;
+  border: none;
+  box-shadow: 0 30px 90px #030a1655;
+}
+.spin-dialog::backdrop { background: #09101de0; }
+.spin-dialog header,
+.spin-dialog .spin-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px clamp(12px, 3vw, 30px);
+}
+.spin-dialog header { justify-content: space-between; }
+.spin-dialog strong { font-size: clamp(16px, 3vw, 22px); }
+.spin-dialog small,
+.spin-dialog .spin-status {
+  display: block;
+  color: #526378;
+  font-size: 13px;
+}
+.spin-dialog .spin-status,
+.spin-dialog .spin-error { text-align: center; padding: 8px; }
+.spin-dialog .spin-error { padding: 40px 16px; }
+.spin-stage {
+  position: relative;
+  background: white;
+}
+.spin-stage canvas {
+  width: 100%;
+  height: min(55vw, 55dvh, 540px);
+  display: block;
+  object-fit: contain;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.spin-stage canvas:active { cursor: grabbing; }
+.spin-dialog button {
+  border: none;
+  color: #18263b;
+  background: #f0f3f7;
+  border-radius: 24px;
+  min-width: 42px;
+  height: 42px;
+  font-size: 24px;
+  line-height: 1;
+}
+.spin-dialog .spin-play,
+.spin-dialog .spin-error button { background: #c93808; color: #fff; font-size: 16px; }
+.spin-dialog .spin-error button { padding: 0 18px; }
+.spin-dialog button:disabled { opacity: .48; }
+.spin-dialog button:hover:enabled { background: #18263b; color: white; }
+.spin-controls input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #c93808;
+  cursor: pointer;
+}
+.spin-controls span { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+.spin-loader {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 3px solid #e7ecf3;
+  border-top-color: #c93808;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spin-loader { animation: spin-load 1s linear infinite; }
+  @keyframes spin-load { to { transform: rotate(360deg); } }
+}
+@media (max-height: 500px) {
+  .spin-stage canvas { height: calc(94dvh - 152px); }
+  .spin-dialog .spin-controls, .spin-dialog header { padding-block: 5px; }
+  .spin-dialog .spin-status { padding-block: 0; }
+}

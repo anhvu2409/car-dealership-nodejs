@@ -1,4 +1,5 @@
 import { tr } from './Display';
+import VehicleSpin from './VehicleSpin';
 import { Paints, preferred } from './VehicleInfo';
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -17,6 +18,7 @@ export function Gallery({ car }) {
     <div>
       <div className="tp-photo">
         <Save car={car} />
+        <VehicleSpin car={car} key={car._id} />
         <img src={photos[index]} alt={car.name} />
         <button className="zoom-car" onClick={() => dialog.current.showModal()}>
           {tr('Phóng to ↗', 'Zoom ↗')}

@@ -40,6 +40,12 @@ Nếu hai giao diện đã build và các thư viện đã cài, lần sau chỉ
 - Sau khi bán, người đăng mở **Tin của tôi → Báo đã bán** và nhập giá chốt thực tế. Tin ngừng hiển thị. Phí 2% làm tròn đến đồng gần nhất, trừ vào phần người bán nhận. Quản lý hoặc quản trị viên kiểm tra, yêu cầu sửa giá nếu cần, và xác nhận trong **Chờ thu phí** sau khi đã thu tiền ngoài hệ thống. Phần mềm chỉ ghi nhận khoản phí, không tự trích tiền. Tổng quan tách phí đã thu trong kỳ và khoản còn chờ khỏi doanh thu đại lý.
 - **Kho xe → Danh sách xe** cho phép chọn một xe, nhập giá gốc và mức giảm nguyên từ 0 đến 99%, sau đó nhấn **Cập nhật**. Nhập 0 để gỡ giảm giá. Giá đã giảm áp dụng cho xe trong kho, bao gồm ước tính, lịch sử giá và đặt hàng. Mã giảm giá hợp lệ tiếp tục áp dụng trên tổng đơn sau giảm.
 
+### Xem ngoại thất 360°
+
+- Mở xe mẫu Mazda CX-5 và chọn **Xem 360°** trên ảnh. Dùng chuột, vuốt ngang, nhấn ← → hoặc kéo thanh trượt. Xe tự xoay khi tải xong nếu thiết bị không bật chế độ giảm chuyển động. Nhấn Esc để đóng.
+- Trong **Kho xe → Hồ sơ xe và VIN → Ngoại thất 360°**, chọn 8–36 ảnh JPG, PNG hoặc WebP chụp quanh xe cùng một chiều, cùng độ cao và khoảng cách. Nên dùng 24 hoặc 36 góc cách đều nhau. Đặt tên 01, 02… và không lặp góc đầu ở cuối. Mỗi tệp tối đa 6 MB, tổng sau nén tối đa 6 MB. Dùng thanh trượt xem thử trước khi lưu.
+- Bộ ảnh riêng được ưu tiên, lưu tách khỏi album và bảng màu. Nếu chưa có bộ riêng, một số xe mẫu dùng liên kết ảnh minh họa từ [Mazda Việt Nam](https://mazdamotors.vn/vehicles/mazda-cx-5) và [Honda Việt Nam](https://www.honda.com.vn/o-to/chi-tiet/19) trong `client-customer/src/components/spinSources.json`. Khi mở 360°, trình duyệt tải ảnh trực tiếp từ hãng và có thể dùng tới khoảng 41 MB. Xe đã qua sử dụng và xe bỏ đánh dấu mẫu chỉ dùng bộ ảnh do đại lý tải lên. Dùng ảnh có quyền sử dụng khi phát hành thương mại.
+
 ### Giao diện và dữ liệu xe
 
 - Chọn biểu tượng trăng hoặc mặt trời để chuyển sáng tối. Nút EN hoặc VI đổi ngôn ngữ và tải lại trang. Hãy lưu biểu mẫu đang sửa trước khi đổi. Trình duyệt nhớ tùy chọn riêng theo địa chỉ và cổng. Nội dung do đại lý và khách hàng đăng được giữ nguyên.

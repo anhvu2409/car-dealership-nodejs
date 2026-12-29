@@ -88,6 +88,7 @@ const productSchema = new Schema(
     inspection: String,
     managed: Boolean,
     gallery: [id],
+    spinFrames: { type: [id], default: undefined },
     sample: Boolean,
     cdate: { type: Number, default: Date.now },
     category: { _id: { type: id, ref: 'Category', required: true } },

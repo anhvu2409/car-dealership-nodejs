@@ -87,6 +87,34 @@ router.patch(
     res.json(car);
   }),
 );
+// Publish the full sequence atomically. A paint/gallery edit must never reorder a spin.
+router.put(
+  '/admin/spin/:id',
+  wrap(async (req, res) => {
+    const product = oid(req.params.id);
+    const frames = req.body.frames;
+    check(Array.isArray(frames) && (!frames.length || (frames.length >= 8 && frames.length <= 36)),
+      'Chọn từ 8 đến 36 ảnh cho một vòng xe.');
+    let total = 0;
+    const files = frames.map((src) => {
+      const file = decodePhoto(src);
+      check(file, 'Ảnh 360° không hợp lệ.');
+      total += file.bytes.length;
+      check(total <= 6000000, 'Tổng dung lượng ảnh vượt quá 6 MB.');
+      return { product, ...file };
+    });
+    await Product.db.transaction(async (session) => {
+      const car = await Product.findById(product).select('spinFrames').session(session);
+      check(car, 'Không tìm thấy xe.', 404);
+      const previous = car.spinFrames || [];
+      const images = files.length ? await Image.insertMany(files, { session }) : [];
+      car.spinFrames = images.map((image) => image._id);
+      await car.save({ session, validateModifiedOnly: true });
+      if (previous.length) await Image.deleteMany({ product, _id: { $in: previous } }, { session });
+    });
+    res.json({ success: true });
+  }),
+);
 router.post(
   '/admin/gallery/:id',
   wrap(async (req, res) => {
@@ -110,8 +138,11 @@ router.delete(
   '/admin/gallery/:id',
   wrap(async (req, res) => {
     await Product.db.transaction(async (session) => {
-      const image = await Image.findByIdAndDelete(oid(req.params.id), { session });
+      const image = await Image.findById(oid(req.params.id)).select('product').session(session);
       check(image, 'Không tìm thấy ảnh.', 404);
+      check(await Product.exists({ _id: image.product, gallery: image._id }).session(session),
+        'Ảnh không thuộc album.', 404);
+      await image.deleteOne({ session });
       await Product.updateOne(
         { _id: image.product, 'paints.photo': image._id },
         { $unset: { 'paints.$[p].photo': 1 } },

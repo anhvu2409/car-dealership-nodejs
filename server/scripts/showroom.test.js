@@ -472,6 +472,27 @@ test('showroom integration on an isolated replica', { timeout: 180000 }, async t
         await ask('Xe nào?',[],429);
     });
 
+    await t.test('360 view keeps ordered frames separate from the gallery and replaces them atomically',async()=>{
+        const path='admin/spin/'+id;
+        const catalog=async()=>(await request('customer/catalog')).find(c=>c._id===id);
+        const frames=Array.from({length:8},(_,i)=>Buffer.concat([Buffer.from(image,'base64'),Buffer.from([i])]).toString('base64'));
+        await request(path,'PUT',{frames:frames.slice(1)},staff,400);
+        await request(path,'PUT',{frames},staff);
+        const car=await catalog();
+        assert.equal(car.spinFrames.length,8);
+        const photo='customer/gallery/'+car.spinFrames[3];
+        assert.equal((await request(photo)).toString('base64'),frames[3]);
+        await request('admin/gallery/'+car.spinFrames[3],'DELETE',null,staff,404);
+        await request(path,'PUT',{frames:[...frames,'invalid']},staff,400);
+        assert.deepEqual((await catalog()).spinFrames,car.spinFrames);
+        await request(path,'PUT',{frames:frames.reverse()},staff);
+        await request(photo,'GET',null,null,404);
+        const updated=await catalog();
+        assert.deepEqual(updated.gallery,car.gallery);
+        await request(path,'PUT',{frames:[]},staff);
+        assert.deepEqual((await catalog()).spinFrames,[]);
+        await request('customer/gallery/'+updated.spinFrames[0],'GET',null,null,404);
+    });
     await t.test('vehicle details, gallery color, price history and bilingual advisor',async()=>{
         const model={name:'Mazda CX-5',category:String(category._id),image,brand:'Mazda',price:789000000,seats:5,fuel:'Petrol'};
         const saved=await request('admin/products','POST',model,staff);
