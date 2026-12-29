@@ -7,11 +7,22 @@ router.get(
   '/customer/site',
   wrap(async (req, res) => {
     const content = await Content.find({ visible: true }).sort({ _id: -1 }).lean();
-    const reviews = await Post.find({ kind: 'review', status: 'approved' })
+    const reviewFilter = { kind: 'review', status: 'approved', rating: { $gte: 1, $lte: 5 } };
+    const reviews = await Post.find(reviewFilter)
       .select('rating body author product')
       .sort({ _id: -1 })
-      .limit(3);
-    res.json({ content, reviews, google: process.env.GOOGLE_CLIENT_ID || '' });
+      .limit(12);
+    const [stats] = await Post.aggregate([
+      { $match: reviewFilter },
+      { $group: { _id: null, count: { $sum: 1 }, average: { $avg: '$rating' } } },
+    ]);
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      content,
+      reviews,
+      reviewStats: { count: stats?.count || 0, average: stats?.average ?? null },
+      google: process.env.GOOGLE_CLIENT_ID || '',
+    });
   }),
 );
 router.get(

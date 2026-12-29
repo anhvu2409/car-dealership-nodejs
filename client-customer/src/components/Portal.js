@@ -52,11 +52,20 @@ const Site = createContext({});
 export const useSite = () => useContext(Site);
 export function Portal({ children }) {
   const { token } = useContext(MyContext);
-  const { data } = useData('site');
+  const { data, error: siteError, reload: reloadSite } = useData('site');
   const activity = useData(token ? 'activity' : null, 60000);
   return (
     <Site.Provider
-      value={{ content: data?.content || [], reviews: data?.reviews || [], google: data?.google, activity }}
+      value={{
+        content: data?.content || [],
+        reviews: data?.reviews || [],
+        reviewStats: data?.reviewStats,
+        siteLoading: !data && !siteError,
+        siteError,
+        reloadSite,
+        google: data?.google,
+        activity,
+      }}
     >
       {children}
     </Site.Provider>

@@ -55,8 +55,7 @@ export function Discovery() {
   );
 }
 export function News() {
-  const { content, reviews } = useSite();
-  const { cars } = useShowroom();
+  const { content } = useSite();
   const articles = content.filter((c) => c.kind === 'news');
   const brands = content.filter((c) => c.kind === 'brand' && (c.country || c.models));
   return (
@@ -71,22 +70,6 @@ export function News() {
                 <p>
                   {b.country} · {b.models}
                 </p>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-      {!!reviews?.length && (
-        <section className="tp-section">
-          <h2>{tr('Góc trải nghiệm', 'Stories')}</h2>
-          <div className="post-list">
-            {reviews.map((r) => (
-              <article key={r._id}>
-                <b>
-                  {'★'.repeat(r.rating)} · {r.author}
-                </b>
-                <p>{r.body}</p>
-                <Link to={'/product/' + r.product}>{cars.find((c) => c._id === r.product)?.name}</Link>
               </article>
             ))}
           </div>

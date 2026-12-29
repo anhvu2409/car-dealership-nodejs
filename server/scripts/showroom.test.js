@@ -225,6 +225,10 @@ test('showroom integration on an isolated replica', { timeout: 180000 }, async t
         const path='customer/posts?product='+id;
         assert.equal((await request(path)).length,0);
         await request('admin/posts/'+post._id,'PATCH',{status:'approved'},staff);
+        const site=await request('customer/site');
+        assert.deepEqual(site.reviewStats,{count:1,average:5});
+        assert.equal(site.reviews[0]._id,post._id);
+        assert.equal(site.reviews[0].customer,undefined);
         assert.equal((await request(path))[0].rating,5);
         await request('customer/posts/'+post._id,'DELETE',null,second,404);
         await request('customer/chat','POST',{text:'Hello'},first,201);
