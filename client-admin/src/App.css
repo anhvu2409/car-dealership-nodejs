@@ -313,3 +313,36 @@ tr:not(:first-child):hover.datatable {
     text-align: center;
   }
 }
+.admin-signin { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: linear-gradient(130deg,#142c29,#315347); }
+.admin-signin-card { width: min(100%,410px); background: #fff; padding: clamp(24px,5vw,42px); border-radius: 18px; box-shadow: 0 16px 60px #101e2260; }
+.admin-wordmark { color: #416259; font-weight: 700; margin-bottom: 18px; }
+.admin-signin-card h1, .admin-overview h1 { font-family: Georgia,serif; color: #1d3731; }
+.admin-signin-card h1 { margin-bottom: 28px; }
+.admin-signin-card button { margin-top: 22px; background: #254d43; border-color: #254d43; }
+.admin-overview { padding-block: clamp(32px,6vw,84px); }
+.admin-overview h1 { font-size: clamp(2.2rem,5vw,4rem); margin-bottom: 28px; }
+.admin-shortcuts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); gap: 16px; }
+.admin-shortcuts a { color: #16392d; text-decoration: none; background: #f4f7f2; padding: 24px; border: 1px solid #d0dbcf; border-radius: 12px; }
+.admin-shortcuts h2 { display: flex; justify-content: space-between; gap: 12px; font-size: 1.35rem; }
+.admin-shortcuts p { color: #49594d; margin: 14px 0 0; }
+.admin-shortcuts a:hover, .admin-shortcuts a:focus-visible { border-color: #45715c; background: #ebf2eb; }
+.body-admin { display: flex; flex-direction: column; min-height: 100vh; }
+.body-admin .admin-footer { margin-top: auto; }
+.body-admin > .container { padding-bottom: 32px; }
+
+.admin-signin {background:linear-gradient(120deg,#101317,#2b3037)}
+.admin-wordmark,.body-admin .custom-navbar .navbar-brand {color:#ff612c!important;font-weight:800;letter-spacing:-.03em}
+.admin-signin-card h1,.admin-overview h1 {font-family:system-ui,sans-serif;font-weight:700;color:#22262d;letter-spacing:-.035em}
+.admin-signin-card h1 {font-size:1.75rem}
+.admin-signin-card button.btn,.body-admin .btn-primary {background:#ea4813;border-color:#ea4813}
+.admin-signin-card button.btn:hover,.body-admin .btn-primary:hover {background:#c93b0e}
+.body-admin .admin-overview h1 {font-size:clamp(28px,3vw,42px)}
+.body-admin .admin-shortcuts {grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.body-admin .admin-shortcuts a {background:white;border-color:#e3e3e3;color:#212529;box-shadow:0 4px 18px #15151809}
+.body-admin .admin-shortcuts a:hover {border-color:#f6511d;background:#fff7f4}
+.body-admin .admin-shortcuts span,.body-admin .text-primary {color:#dc440f!important}
+.body-admin .admin-shortcuts p {color:#60646c}
+.body-admin .custom-navbar .nav-link {white-space:nowrap}
+.body-admin .custom-navbar .nav-link:hover {color:#ff9269!important}
+.body-admin .table-responsive {overflow-x:auto}
+.body-admin .form-label {margin-top:.5rem}

@@ -4,7 +4,7 @@ import {Link} from 'react-router-dom';
 
 class Menu extends Component {
     static contextType = MyContext; // Using this.context to access global state
-  
+
     render() {
       return (
         <nav className="navbar navbar-expand-lg navbar-dark bg-dark custom-navbar">
@@ -15,27 +15,28 @@ class Menu extends Component {
             </button>
             <div className="collapse navbar-collapse" id="navbarNav">
               <ul className="navbar-nav me-auto">
-                <li className="nav-item"><Link className="nav-link" to="/admin/home">Home</Link></li>
-                <li className="nav-item"><Link className="nav-link" to="/admin/category">Category</Link></li>
-                <li className="nav-item"><Link className="nav-link" to="/admin/product">Product</Link></li>
-                <li className="nav-item"><Link className="nav-link" to="/admin/order">Order</Link></li>
-                <li className="nav-item"><Link className="nav-link" to="/admin/customer">Customer</Link></li>
-              </ul>
+                <li className="nav-item"><Link className="nav-link" to="/admin/home">Tổng quan</Link></li>
+                <li className="nav-item"><Link className="nav-link" to="/admin/category">Danh mục</Link></li>
+                <li className="nav-item"><Link className="nav-link" to="/admin/product">Kho xe</Link></li>
+                <li className="nav-item"><Link className="nav-link" to="/admin/order">Đơn hàng</Link></li>
+                <li className="nav-item"><Link className="nav-link" to="/admin/customer">Khách hàng</Link></li>
+                <li className="nav-item"><Link className="nav-link" to="/admin/inquiries">Yêu cầu</Link></li>
+              <li className="nav-item"><Link className="nav-link" to="/admin/ops/calendar">Vận hành</Link></li></ul>
               <span className="navbar-text">
-                Hello <b>{this.context.username}</b> |{' '}
-                <Link className="nav-link d-inline text-danger" to="/admin/home" onClick={() => this.lnkLogoutClick()}>Logout</Link>
+                Xin chào <b>{this.context.username}</b> |{' '}
+                <Link className="nav-link d-inline text-danger" to="/admin/home" onClick={() => this.lnkLogoutClick()}>Đăng xuất</Link>
               </span>
             </div>
           </div>
         </nav>
       );
     }
-  
+
     // Event-handler
     lnkLogoutClick() {
       this.context.setToken('');
       this.context.setUsername('');
     }
   }
-  
+
   export default Menu;

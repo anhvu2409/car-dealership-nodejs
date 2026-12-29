@@ -1,129 +1,70 @@
-import axios from "axios";
-import React, { Component } from "react";
-import withRouter from "../utils/withRouter";
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
 
-class Register extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            username: "",
-            password: "",
-            name: "",
-            phone: "",
-            email: "",
-            message: "",
-            success: false,
-        };
+export default function Register() {
+    const [busy, setBusy] = useState(false);
+    const [result, setResult] = useState(null);
+
+    async function submit(event) {
+        event.preventDefault();
+        if (busy) return;
+        const form = event.currentTarget;
+        const account = Object.fromEntries(new FormData(form));
+        account.email = account.email.trim();
+        setBusy(true);
+        setResult(null);
+        try {
+            const { data } = await axios.post('/api/customer/register', account);
+            setResult(data);
+            if (data.success) form.reset();
+        } catch (error) {
+            const response = error.response?.data;
+            setResult({
+                fields: response?.fields,
+                pending: response?.pending,
+                message: response?.message || 'Chưa thể đăng ký. Vui lòng thử lại.'
+            });
+        } finally {
+            setBusy(false);
+        }
     }
 
-    handleChange = (e) => {
-        this.setState({ [e.target.name]: e.target.value });
-    };
-
-    handleSubmit = async (e) => {
-        e.preventDefault();
-        const { username, password, name, phone, email } = this.state;
-        console.log("Submitting registration:", { username, email }); // Debug
-        try {
-            const res = await axios.post("/api/customer/register", {
-                username,
-                password,
-                name,
-                phone,
-                email,
-            });
-            console.log("Register response:", res.data); // Debug
-            this.setState({ 
-                message: res.data.message, 
-                success: res.data.success,
-                username: "",
-                password: "",
-                name: "",
-                phone: "",
-                email: ""
-            });
-        } catch (error) {
-            console.error("Register error:", error.response?.data || error.message);
-            this.setState({ 
-                message: error.response?.data?.message || "Registration failed",
-                success: false
-            });
-        }
-    };
-
-    render() {
-        const { message, success } = this.state;
-        return (
-            <div className="container d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
-                <div className="card p-4 shadow" style={{ width: '100%', maxWidth: '400px', borderRadius: '15px' }}>
-                    <h2 className="text-center mb-4">Register</h2>
-                    {message && (
-                        <div className={`alert ${success ? 'alert-success' : 'alert-danger'}`} role="alert">
-                            {message}
-                        </div>
-                    )}
-                    <form onSubmit={this.handleSubmit}>
-                        <div className="mb-3">
-                            <input
-                                className="form-control"
-                                type="text"
-                                name="username"
-                                placeholder="Username"
-                                value={this.state.username}
-                                onChange={this.handleChange}
-                                required
-                            />
-                        </div>
-                        <div className="mb-3">
-                            <input
-                                className="form-control"
-                                type="password"
-                                name="password"
-                                placeholder="Password"
-                                value={this.state.password}
-                                onChange={this.handleChange}
-                                required
-                            />
-                        </div>
-                        <div className="mb-3">
-                            <input
-                                className="form-control"
-                                type="text"
-                                name="name"
-                                placeholder="Full Name"
-                                value={this.state.name}
-                                onChange={this.handleChange}
-                            />
-                        </div>
-                        <div className="mb-3">
-                            <input
-                                className="form-control"
-                                type="text"
-                                name="phone"
-                                placeholder="Phone"
-                                value={this.state.phone}
-                                onChange={this.handleChange}
-                            />
-                        </div>
-                        <div className="mb-4">
-                            <input
-                                className="form-control"
-                                type="email"
-                                name="email"
-                                placeholder="Email"
-                                value={this.state.email}
-                                onChange={this.handleChange}
-                                required
-                            />
-                        </div>
+    return <main className="container py-5">
+        <section className="card p-4 shadow-sm mx-auto" style={{ maxWidth: 460 }}>
+            <h1 className="h3">Tạo tài khoản</h1>
+            {result && !result.fields && <p role="status" className={result.success ? 'alert alert-success' : 'alert alert-danger'}>
+                {result.message}
+            </p>}
+            {result?.success ? <Link className="btn btn-primary" to="/activate">Kích hoạt tài khoản</Link> :
+                <form onSubmit={submit} onChange={() => { if (result) setResult(null); }}>
+                    <p className="text-secondary">Chưa nhận email kích hoạt? Nhập lại tên đăng nhập, mật khẩu và email đã đăng ký để yêu cầu gửi lại.</p>
+                    <fieldset disabled={busy}>
+                        <label className="w-100 mb-3">Tên đăng nhập
+                            <input className="form-control" name="username" autoComplete="username" required
+                                aria-invalid={!!result?.fields?.username} aria-describedby={result?.fields?.username ? 'username-error' : undefined} />
+                        </label>
+                        {result?.fields?.username && <p className="text-danger" id="username-error" role="alert">{result.fields.username}</p>}
+                        <label className="w-100 mb-3">Mật khẩu
+                            <input className="form-control" type="password" name="password" autoComplete="new-password" required />
+                        </label>
+                        <label className="w-100 mb-3">Email
+                            <input className="form-control" type="email" name="email" autoComplete="email" required
+                                aria-invalid={!!result?.fields?.email} aria-describedby={result?.fields?.email ? 'email-error' : undefined} />
+                        </label>
+                        {result?.fields?.email && <p className="text-danger" id="email-error" role="alert">{result.fields.email}</p>}
+                        <label className="w-100 mb-3">Họ tên (tùy chọn)
+                            <input className="form-control" name="name" autoComplete="name" />
+                        </label>
+                        <label className="w-100 mb-3">Số điện thoại (tùy chọn)
+                            <input className="form-control" type="tel" name="phone" autoComplete="tel" />
+                        </label>
                         <button className="btn btn-primary w-100" type="submit">
-                            Register
+                            {busy ? 'Vui lòng đợi…' : result?.pending ? 'Gửi lại email kích hoạt' : 'Đăng ký hoặc gửi lại mã'}
                         </button>
-                    </form>
-                </div>
-            </div>
-        );
-    }    
+                    </fieldset>
+                </form>}
+            <Link className="mt-3" to="/login">Quay lại đăng nhập</Link>
+        </section>
+    </main>;
 }
-
-export default withRouter(Register);

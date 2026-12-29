@@ -8,35 +8,37 @@ class Login extends Component {
         super(props);
         this.state = {
             txtUsername: '',
-            txtPassword: ''
+            txtPassword: '', error: '', busy: false
         };
     }
     render() {
         if (this.context.token === '') {
             return (
-                <div className='d-flex justify-content-center align-items-center vh-100'>
-                    <div className='card p-4 shadow-sm' style={{ width: '400px' }}>
-                        <h2 className='text-center mb-4'>ADMIN LOGIN</h2>
-                        <form>
+                <div className='admin-signin'>
+                    <div className='admin-signin-card'>
+                        <p className='admin-wordmark'>TPV Auto</p>
+                        <h1>Đăng nhập quản trị</h1>
+                        {this.state.error && <p role='alert' className='alert alert-danger'>{this.state.error}</p>}
+                        <form onSubmit={(e) => this.btnLoginClick(e)}>
                             <div className="mb-3">
-                                <label className="form-label">Username</label>
+                                <label className="form-label" htmlFor="admin-user">Tên đăng nhập</label>
                                 <input
                                     className='form-control'
-                                    type='text'
+                                    id='admin-user' autoComplete='username' required type='text'
                                     value={this.state.txtUsername}
                                     onChange={(e) => {this.setState({txtUsername: e.target.value})}}
                                 />
                             </div>
                             <div>
-                                <label className='form-label'>Password</label>
+                                <label className='form-label' htmlFor='admin-pass'>Mật khẩu</label>
                                 <input
                                     className='form-control'
-                                    type='password'
+                                    id='admin-pass' autoComplete='current-password' required type='password'
                                     value={this.state.txtPassword}
                                     onChange={(e) => {this.setState({txtPassword: e.target.value})}}
                                 />
                             </div>
-                            <button className='btn btn-primary w-100' onClick={(e) => this.btnLoginClick(e)}>LOGIN</button>
+                            <button className='btn btn-primary w-100' type='submit' disabled={this.state.busy}>{this.state.busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
                         </form>
                     </div>
                 </div>
@@ -53,21 +55,23 @@ class Login extends Component {
             const account = {username: username, password: password};
             this.apiLogin(account);
         } else {
-            alert('Please input username and password');
+            alert('Nhập tên đăng nhập và mật khẩu');
         }
     }
 
     //APIs
     apiLogin(account) {
+        this.setState({ busy: true, error: '' });
         axios.post('/api/admin/login', account).then((res) => {
             const result = res.data;
             if (result.success === true) {
                 this.context.setToken(result.token);
                 this.context.setUsername(account.username);
             } else {
-                alert(result.message);
+                this.setState({ error: result.message });
             }
-        });
+        }).catch(error => this.setState({ error: error.response?.data?.message || 'Chưa kết nối được máy chủ. Vui lòng thử lại.' }))
+          .finally(() => this.setState({ busy: false }));
     }
 }
 

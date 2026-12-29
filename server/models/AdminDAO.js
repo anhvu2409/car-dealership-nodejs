@@ -1,16 +1,13 @@
 require('../utils/MongooseUtil');
-const Models = require('./Models');
+const bcrypt = require('bcryptjs');
+const { Admin } = require('./Models');
 
-const AdminDAO = {
+module.exports = {
     async selectByUsernameAndPassword(username, password) {
-        try {
-            const query = { username, password };
-            return await Models.Admin.findOne(query);
-        } catch (error) {
-            console.error("❌ Error fetching admin:", error);
-            return null;
-        }
+        const admin = await Admin.findOne({ username });
+        if (!admin || typeof admin.password !== 'string') return null;
+        const hashed = /^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$/.test(admin.password);
+        const matches = hashed ? await bcrypt.compare(password, admin.password) : admin.password === password;
+        return matches ? admin : null;
     }
 };
-
-module.exports = AdminDAO;

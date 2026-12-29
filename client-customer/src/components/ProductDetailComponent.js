@@ -1,110 +1,97 @@
-import axios from "axios";
-import React, { Component } from "react";
-import withRouter from "../utils/withRouter";
-import MyContext from "../contexts/MyContext";
+import {Gallery,Availability,Fees} from './VehicleExtras';
+import {Posts} from './Market';
+import axios from 'axios';
+import { useContext, useState, useEffect } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import MyContext from '../contexts/MyContext';
+import { Results, useShowroom, bodyName, fuelName, Icon } from './Showroom';
+import VehicleGrid from './VehicleGrid';
+import money from '../utils/money';
 
-class ProductDetail extends Component {
-    static contextType = MyContext;
+import estimate from '../utils/estimate';
 
-    constructor(props) {
-        super(props);
-        this.state = {
-            product: null,
-            quantity: 1,
-        };
-    }
-
-    render() {
-        const { product, quantity } = this.state;
-
-        if (!product) {
-            return <div className="text-center mt-5"><h4>Loading product details...</h4></div>;
-        }
-
-        if (product === "error") {
-            return <div className="text-center mt-5 text-danger"><h4>Product not found!</h4></div>;
-        }
-
-        return (
-            <div className="container mt-4">
-                <h2 className="text-center text-primary mb-4 font">PRODUCT DETAILS</h2>
-                <div className="row">
-                    <div className="col-md-6 text-center">
-                        <img
-                            src={`data:image/jpg;base64,${product.image}`}
-                            className="img-fluid rounded shadow"
-                            alt={product.name}
-                        />
-                    </div>
-                    <div className="col-md-6">
-                        <table className="table table-bordered">
-                            <tbody>
-                                <tr>
-                                    <th>ID:</th>
-                                    <td>{product._id}</td>
-                                </tr>
-                                <tr>
-                                    <th>Name:</th>
-                                    <td>{product.name}</td>
-                                </tr>
-                                <tr>
-                                    <th>Price:</th>
-                                    <td className="text-primary fw-bold">${product.price}</td>
-                                </tr>
-                                <tr>
-                                    <th>Category:</th>
-                                    <td>{product.category?.name || "Unknown"}</td>
-                                </tr>
-                                <tr>
-                                    <th>Quantity:</th>
-                                    <td>
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            max="99"
-                                            className="form-control w-50"
-                                            value={quantity}
-                                            onChange={this.handleQuantityChange}
-                                        />
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <button className="btn btn-primary w-100 mt-3" onClick={this.addToCart}>
-                            ADD TO CART
-                        </button>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    componentDidMount() {
-        this.apiGetProduct(this.props.params.id);
-    }
-
-    apiGetProduct = async (id) => {
-        try {
-            const res = await axios.get(`/api/customer/products/${id}`);
-            this.setState({ product: res.data });
-        } catch (error) {
-            console.error("Error fetching product details:", error);
-            this.setState({ product: "error" });
-        }
-    };
-
-    handleQuantityChange = (event) => {
-        this.setState({ quantity: parseInt(event.target.value, 10) || 1 });
-    };
-
-    addToCart = () => {
-        const { addToCart } = this.context || { addToCart: () => {} };
-        const { product, quantity } = this.state;
-    
-        if (!product) return;
-    
-        addToCart(product, quantity);
-    };
+function Estimator({price,id}){
+  const [percent,setPercent]=useState('30');
+  const [months,setMonths]=useState('60');
+  const [rate,setRate]=useState('8');
+  const [quote,setQuote]=useState(null);
+  const signature=JSON.stringify([id,price,percent,rate,months]);
+  const preview=estimate(price,percent,rate,months);
+  const valid=!!preview;
+  useEffect(()=>{
+    if(!valid) return;
+    const controller=new AbortController();
+    const timer=setTimeout(async()=>{
+      try {
+        const {data}=await axios.post('/api/customer/products/'+id+'/estimate',
+          {percent:Number(percent),rate:Number(rate),months:Number(months)}, {signal:controller.signal});
+        if(!controller.signal.aborted)setQuote({signature,data});
+      } catch {
+        if(!controller.signal.aborted)setQuote({signature,error:true});
+      }
+    },240);
+    return ()=>{clearTimeout(timer);controller.abort();};
+  },[signature,valid,id,percent,rate,months]);
+  const current=quote?.signature===signature?quote:null;
+  const values=current?.data || preview;
+  return <section className="tp-finance">
+    <h2>Ước tính trả góp</h2>
+    <div className="tp-filters">
+      <label>Trả trước (%)<input type="number" min="0" max="100" value={percent} onChange={e=>setPercent(e.target.value)}/></label>
+      <label>Thời hạn vay<select value={months} onChange={e=>setMonths(e.target.value)}>{[12,24,36,48,60,72,84,96].map(m=><option key={m} value={m}>{m} tháng</option>)}</select></label>
+      <label>Lãi suất (%/năm)<input type="number" min="0" max="100" step="0.1" value={rate} onChange={e=>setRate(e.target.value)}/></label>
+    </div>
+    {values?<div className="tp-breakdown" aria-live="polite">
+      <span>Trả trước <b>{money(values.upfront)}</b></span><span>Khoản vay <b>{money(values.principal)}</b></span>
+      <span>Tổng tiền lãi <b>{money(values.interest)}</b></span><span>Mỗi tháng <b>{money(values.monthly)}</b></span>
+    </div>:<p role="alert">Nhập tỷ lệ từ 0 đến 100%.</p>}
+    {current?.error && <p role="status">Đang dùng giá trên thiết bị. Chưa xác nhận được giá từ kho xe.</p>}
+    {current?.data && current.data.price!==price && <p role="status">Giá xe mới trong kho là {money(current.data.price)}. Hãy tải lại trang trước khi đặt.</p>}
+    <small>Minh họa với lãi suất cố định và số tiền trả đều hằng tháng, chưa gồm phí và bảo hiểm. Điều kiện thực tế do bên cho vay xác nhận.</small>
+  </section>;
 }
 
-export default withRouter(ProductDetail);
+function Vehicle({car}){
+  const {addToCart,cartBusy}=useContext(MyContext);
+  const {cars,compare,toggleCompare}=useShowroom();
+  const [added,setAdded]=useState(false);
+  const related=cars.filter(c=>c._id!==car._id && (c.category?._id===car.category?._id || c.brand===car.brand)).slice(0,4);
+  const checked=compare.includes(car._id);
+  return <>
+    <p className="tp-crumb"><Link to="/">Trang chủ</Link> / <Link to="/inventory">Mua xe</Link> / {car.name}</p>
+    <article className="tp-detail">
+      <Gallery car={car}/>
+      <div>
+        <Link to={'/inventory?brand='+encodeURIComponent(car.brand||'')}>{car.brand}</Link>
+        <h1>{car.name}</h1><strong>{money(car.price)}</strong>
+        {car.sample && <p>Giá mẫu tham khảo. Liên hệ đại lý để xác nhận giá và tình trạng xe.</p>}
+        <dl>{[['Kiểu dáng',bodyName(car.category?.name)],['Nhiên liệu',fuelName(car.fuel)],['Số chỗ',car.seats],
+          ['Năm',car.year],['Động cơ',car.engine],['Hộp số',car.transmission],['Dẫn động',car.drivetrain],
+          ['Màu',car.color],['Tình trạng',car.condition?(car.condition==='used'?'Đã qua sử dụng':'Xe mới'):null],
+          ['Quãng đường',car.km!=null?car.km.toLocaleString('vi-VN')+' km':null]].filter(([,v])=>v).map(([key,v])=><div key={key}><dt>{key}</dt><dd>{v||'—'}</dd></div>)}</dl>
+        <Availability car={car}/><div className="tp-detail-buttons">
+          <Link className="tp-btn" to={'/drive?car='+car._id}>Đăng ký lái thử</Link>
+          <button className="tp-btn secondary" disabled={cartBusy} onClick={()=>{addToCart(car,1);setAdded(true);}}><Icon name="cart" size={18}/> Thêm vào giỏ</button>
+        </div>
+        {added && <p role="status">Đã thêm xe. <Link to="/cart">Xem giỏ hàng →</Link></p>}
+        <div className="tp-row">
+          {checked||compare.length<3?<button onClick={()=>toggleCompare(car._id)}>{checked?'Bỏ so sánh':'+ So sánh'}</button>:null}
+          {compare.length>0&&<Link to="/compare">So sánh ({compare.length})</Link>}
+          <Link to={'/exchange?car='+car._id}>Đổi xe</Link><Link to={'/consult?car='+car._id}>Tư vấn</Link>
+        </div>
+      </div>
+    </article>
+    <Fees price={car.price}/>
+    <Estimator price={car.price} id={car._id}/>
+    <Posts product={car._id}/>
+    {!!related.length && <section className="tp-section"><h2>Xe tương tự</h2><VehicleGrid vehicles={related}/></section>}
+  </>;
+}
+export default function ProductDetail(){
+  const {id}=useParams();
+  const {cars}=useShowroom();
+  const car=cars.find(c=>c._id===id);
+  return <main className="tp-wrap tp-page"><Results>
+    {car?<Vehicle key={id} car={car}/>:<p>Xe đã ngừng hiển thị. <Link to="/inventory">Quay lại kho xe</Link></p>}
+  </Results></main>;
+}

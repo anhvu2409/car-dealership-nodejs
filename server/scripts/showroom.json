@@ -1,0 +1,164 @@
+[
+  {
+    "name": "Toyota Corolla Cross HEV",
+    "brand": "Toyota",
+    "category": "Crossover",
+    "seats": 5,
+    "fuel": "Hybrid",
+    "price": 905000000,
+    "photo": "https://www.toyota.com.vn/Resources/Vehicles/493/model/model/f2406671169af976d1e30d327cabc34c-7aea66cc29.png?v=5d38793a53"
+  },
+  {
+    "name": "Mazda CX-5",
+    "brand": "Mazda",
+    "category": "SUV",
+    "seats": 5,
+    "fuel": "Petrol",
+    "price": 789000000,
+    "photo": "https://mazdamotors.vn/media/1imnklzu/cx-5-kfld-kv8tmh2-46v-kf2-ext-360-24-transparentpng-0001.png?width=640"
+  },
+  {
+    "name": "Honda Civic RS",
+    "brand": "Honda",
+    "category": "Sedan",
+    "seats": 5,
+    "fuel": "Petrol",
+    "price": 889000000,
+    "photo": "https://cdn.honda.com.vn/automobiles/November2024/yfayxYxyughObas0n0hc.png"
+  },
+  {
+    "name": "Toyota Hilux Pro 2.8 AT",
+    "brand": "Toyota",
+    "category": "Pickup",
+    "seats": 5,
+    "fuel": "Diesel",
+    "price": 795000000,
+    "photo": "https://www.toyota.com.vn/Resources/Vehicles/322/model/model/057757d72422f649f555146d77712afe-79ea177aba.png?v=f57ec7fd60"
+  },
+  {
+    "name": "Honda BR-V",
+    "brand": "Honda",
+    "category": "MPV",
+    "seats": 7,
+    "fuel": "Petrol",
+    "price": 629000000,
+    "photo": "https://cdn.honda.com.vn/automobiles/January2026/idGmypg2lgqpcQJVnHKZ.png"
+  },
+  {
+    "name": "Toyota Camry HEV Luxury",
+    "brand": "Toyota",
+    "category": "Sedan",
+    "seats": 5,
+    "fuel": "Hybrid",
+    "price": 1460000000,
+    "photo": "https://www.toyota.com.vn/Resources/Vehicles/316/model/model/8e9fa30760a9158b206a1c69911871c2-84ec40d07d.png?v=69d5193b98"
+  },
+  {
+    "name": "Mazda CX-30",
+    "brand": "Mazda",
+    "category": "Crossover",
+    "seats": 5,
+    "fuel": "Petrol",
+    "price": 699000000,
+    "photo": "https://mazdamotors.vn/media/jeii0pap/cx-30-dmlm-dgdblac-46v-d2b-ext-360-24-transparentpng-0001.png?width=640"
+  },
+  {
+    "name": "Toyota Wigo G",
+    "brand": "Toyota",
+    "category": "Hatchback",
+    "seats": 5,
+    "fuel": "Petrol",
+    "price": 405000000,
+    "photo": "https://www.toyota.com.vn/Resources/Vehicles/476/model/model/dc85607426cb9e1931c36ef3ca084c7c-b896307465.png?v=a13791c8a5"
+  },
+  {
+    "name": "Mazda CX-8",
+    "brand": "Mazda",
+    "category": "SUV",
+    "seats": 7,
+    "fuel": "Petrol",
+    "price": 989000000,
+    "photo": "https://mazdamotors.vn/media/ghpdg1b1/cx-8-kgl8-kw7mmh1-46v-kf7-ext-360-24-png-0001.png?width=640"
+  },
+  {
+    "name": "Toyota Yaris Cross HEV",
+    "brand": "Toyota",
+    "category": "Crossover",
+    "seats": 5,
+    "fuel": "Hybrid",
+    "price": 765000000,
+    "photo": "https://www.toyota.com.vn/Resources/Vehicles/502/model/model/1a3afe268ef908801915baa7d2851e75-424725af81.png?v=5ffbe5dbce"
+  },
+  {
+    "name": "Honda City",
+    "brand": "Honda",
+    "category": "Sedan",
+    "seats": 5,
+    "fuel": "Petrol",
+    "price": 539000000,
+    "photo": "https://cdn.honda.com.vn/automobiles/October2026/SKhkcPRuxmpCkCumcE5X.png"
+  },
+  {
+    "name": "Toyota Innova Cross 2.0 HEV",
+    "brand": "Toyota",
+    "category": "MPV",
+    "seats": 7,
+    "fuel": "Hybrid",
+    "price": 1005000000,
+    "photo": "https://www.toyota.com.vn/Resources/Vehicles/501/model/model/58af6ca7527df14b76119197c4304b0f-1d45216cf4.png?v=5fa5ad1107"
+  },
+  {
+    "name": "Mazda3 Sedan",
+    "brand": "Mazda",
+    "category": "Sedan",
+    "seats": 5,
+    "fuel": "Petrol",
+    "price": 599000000,
+    "photo": "https://mazdamotors.vn/media/yzupfsdd/mazda3-bcksnar-46v-by7-ext-360-36-png-0001.jpg?width=640"
+  },
+  {
+    "name": "Honda CR-V",
+    "brand": "Honda",
+    "category": "SUV",
+    "seats": 7,
+    "fuel": "Petrol",
+    "price": 1029000000,
+    "photo": "https://cdn.honda.com.vn/automobiles/February2026/z8NHhlg5fTmGQyVmBlAD.png"
+  },
+  {
+    "name": "Toyota Vios 1.5G CVT",
+    "brand": "Toyota",
+    "category": "Sedan",
+    "seats": 5,
+    "fuel": "Petrol",
+    "price": 545000000,
+    "photo": "https://www.toyota.com.vn/Resources/Vehicles/318/model/model/d3eb3e20dd894f3442f97422fbe1b477-ec401a10d9.png?v=bb9359f7e2"
+  },
+  {
+    "name": "Honda HR-V",
+    "brand": "Honda",
+    "category": "Crossover",
+    "seats": 5,
+    "fuel": "Petrol",
+    "price": 669000000,
+    "photo": "https://cdn.honda.com.vn/automobiles/February2026/vZvvBQnNUI6JozEZgBNK.png"
+  },
+  {
+    "name": "Toyota Fortuner 2.7 AT",
+    "brand": "Toyota",
+    "category": "SUV",
+    "seats": 7,
+    "fuel": "Petrol",
+    "price": 1155000000,
+    "photo": "https://www.toyota.com.vn/Resources/Vehicles/319/model/model/71b0cc3f2487222e22f2ff2e628b5c9c-db11f99571.png?v=b64d85208d"
+  },
+  {
+    "name": "Mazda2 Sedan",
+    "brand": "Mazda",
+    "category": "Sedan",
+    "seats": 5,
+    "fuel": "Petrol",
+    "price": 435000000,
+    "photo": "https://mazdamotors.vn/media/s1flg13j/mazda2-dlly-dnedlaa-46v-d4k-ext-360-24-jpg-0001.jpg?width=640"
+  }
+]

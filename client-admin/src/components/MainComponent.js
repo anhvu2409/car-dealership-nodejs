@@ -1,3 +1,5 @@
+import Operations from './Operations';
+import Inquiries from './Inquiries';
 import React, {Component} from 'react';
 import MyContext from '../contexts/MyContext';
 import Menu from './MenuComponent';
@@ -17,10 +19,12 @@ class Main extends Component {
                 <div className="body-admin">
                     <Menu />
                     <Routes>
+                        <Route path="/admin/ops/:section" element={<Operations/>}/>
                         <Route path='/admin' element={<Navigate replace to='/admin/home'/>}/>
                         <Route path='/admin/home' element={<Home />}/>
                         <Route path='/admin/category' element={<Category />} />
                         <Route path='/admin/product' element={<Product />}/>
+                        <Route path="/admin/inquiries" element={<Inquiries />} />
                         <Route path="/admin/order" element={<Order />} />
                         <Route path="/admin/customer" element={<Customer />} />
                     </Routes>

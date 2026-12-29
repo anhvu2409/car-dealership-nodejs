@@ -1,3 +1,4 @@
+import axios from 'axios';
 import React, { Component } from 'react';
 import MyContext from './MyContext';
 
@@ -6,8 +7,8 @@ class MyProvider extends Component {
         super(props);
         this.state = {
             // Global state
-            token: localStorage.getItem("token") || '',
-            username: '',
+            token: localStorage.getItem("tpv.admin.token") || '',
+            username: localStorage.getItem('tpv.admin.username') || '',
             // Functions
             setToken: this.setToken,
             setUsername: this.setUsername
@@ -15,26 +16,33 @@ class MyProvider extends Component {
     }
 
     setToken = (value) => {
-        console.log("Setting token:", value); // Debug
+
         this.setState({ token: value });
         if (value) {
-            localStorage.setItem("token", value);
+            localStorage.setItem("tpv.admin.token", value);
         } else {
-            localStorage.removeItem("token");
+            localStorage.removeItem("tpv.admin.token");
+            localStorage.removeItem("tpv.admin.username");
+            this.setState({ username: '' });
         }
     };
 
     setUsername = (value) => {
-        console.log("Setting username:", value); // Debug
+        localStorage.setItem('tpv.admin.username', value);
         this.setState({ username: value });
     };
 
     componentDidMount() {
-        // Verify token on mount (optional)
-        const token = this.state.token;
-        if (token) {
-            console.log("Initial token loaded:", token);
-        }
+        this.interceptor = axios.interceptors.response.use(undefined, error => {
+            if (error.response?.status === 401 && error.config?.url?.startsWith('/api/admin/') && this.state.token) {
+                this.setToken('');
+            }
+            return Promise.reject(error);
+        });
+    }
+
+    componentWillUnmount() {
+        axios.interceptors.response.eject(this.interceptor);
     }
 
     render() {

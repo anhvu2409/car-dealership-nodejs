@@ -1,94 +1,39 @@
-import axios from "axios";
-import React, { Component } from "react";
-import { Link } from "react-router-dom";
-import withRouter from "../utils/withRouter";
+import {useSite} from './Portal';
+import {useState, useContext, useEffect} from 'react';
+import {Link, useLocation} from 'react-router-dom';
+import MyContext from '../contexts/MyContext';
+import {Icon,Wordmark,useShowroom} from './Showroom';
 
-class Menu extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            categories: [],
-            txtKeyword: "",
-        };
-    }
-
-    render() {
-        return (
-            <nav className="navbar navbar-expand-lg customer-menu fixed-top">
-                <div className="container-fluid">
-                    <Link className="navbar-brand" to="/">TPV Auto</Link>
-                    <button
-                        className="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#navbarNav"
-                        aria-controls="navbarNav"
-                        aria-expanded="false"
-                        aria-label="Toggle navigation"
-                    >
-                        <span className="navbar-toggler-icon"></span>
-                    </button>
-
-                    <div className="collapse navbar-collapse" id="navbarNav">
-                        <ul className="navbar-nav me-auto">
-                            <li className="nav-item">
-                                <Link className="nav-link" to="/">Home</Link>
-                            </li>
-                            {this.state.categories.map((item) => (
-                                <li key={item._id} className="nav-item">
-                                    <Link className="nav-link" to={`/product/category/${item._id}`}>
-                                        {item.name}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-
-                        <form className="d-flex search-form" onSubmit={this.btnSearchClick}>
-                            <input
-                                className="form-control me-2"
-                                type="search"
-                                placeholder="Search products"
-                                aria-label="Search"
-                                value={this.state.txtKeyword}
-                                onChange={this.handleInputChange}
-                            />
-                            <button className="btn btn-outline-primary" type="submit">
-                                Search
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </nav>
-        );
-    }
-
-    componentDidMount() {
-        this.apiGetCategories();
-    }
-
-    handleInputChange = (e) => {
-        this.setState({ txtKeyword: e.target.value });
-    };
-
-    btnSearchClick = (e) => {
-        e.preventDefault();
-        const keyword = this.state.txtKeyword.trim();
-        if (keyword) {
-            this.props.navigate(`/product/search/${keyword}`);
-            this.setState({ txtKeyword: "" });
-        }
-    };
-
-    apiGetCategories = async () => {
-        try {
-            const res = await axios.get("/api/customer/categories");
-            console.log("Fetched categories:", res.data);
-            this.setState({ categories: Array.isArray(res.data) ? res.data : [] });
-        } catch (error) {
-            console.error("Error fetching categories:", error.response?.data || error.message);
-            this.setState({ categories: [] });
-        }
-    };
+export default function Menu(){
+  const { token, customer, mycart, setToken }=useContext(MyContext);
+  const unread=useSite().activity?.data?.notices.filter(n=>!n.read).length;
+  const { saved, compare }=useShowroom();
+  const [open,setOpen]=useState(false);
+  const [more,setMore]=useState(false);
+  const location=useLocation();
+  useEffect(()=>{ setOpen(false); setMore(false); },[location]);
+  const qty=mycart.reduce((sum,x)=>sum+x.quantity,0);
+  return <header className="tp-header" onKeyDown={e=>{if(e.key==='Escape'){setMore(false);setOpen(false);}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){setMore(false);setOpen(false);}}}>
+    <div className="tp-bar">
+      <button className="tp-menu-toggle" aria-label="Danh mục" aria-expanded={open} onClick={()=>setOpen(!open)}><Icon name={open?'close':'menu'}/></button>
+      <Wordmark/>
+      <nav className={'tp-nav'+(open?' opened':'')} aria-label="Điều hướng">
+        <Link to="/inventory">Mua xe</Link><Link to="/sell">Bán xe</Link><Link to="/exchange">Trao đổi</Link>
+        <div className="tp-more">
+          <button onClick={()=>setMore(!more)} aria-expanded={more}>Thêm <Icon name="down" size={15}/></button>
+          {more && <div className="tp-pop">
+            <Link to="/market">Chợ xe cộng đồng</Link><Link to="/chat">Chat trực tuyến</Link><Link to="/drive">Đăng ký lái thử</Link><Link to="/compare">So sánh ({compare.length})</Link><Link to="/consult">Yêu cầu tư vấn</Link>
+            {token ? <><Link to="/profile">Hồ sơ · Thông báo {unread||""}</Link><Link to="/requests">Yêu cầu của tôi</Link><Link to="/orders">Đơn đặt xe</Link><Link to="/" onClick={()=>setToken('')}>Đăng xuất</Link></>
+              : <><Link to="/register">Đăng ký tài khoản</Link><Link to="/activate">Kích hoạt tài khoản</Link></>}
+          </div>}
+        </div>
+      </nav>
+      <div className="tp-actions">
+        <Link to="/consult" className="tp-call"><Icon name="phone" size={19}/> Tư vấn</Link>
+        <Link to="/saved" aria-label={'Xe đã lưu ' + saved.length}><Icon name="heart"/>{saved.length>0 && <b>{saved.length}</b>}</Link>
+        <Link to="/cart" aria-label={'Giỏ hàng ' + qty}><Icon name="cart"/>{qty>0 && <b>{qty}</b>}</Link>
+        <Link className="tp-btn" to={token?'/profile':'/login'}>{token?(customer?.username||'Tài khoản'):'Đăng nhập'}</Link>
+      </div>
+    </div>
+  </header>;
 }
-
-export default withRouter(Menu);

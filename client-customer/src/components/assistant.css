@@ -1,0 +1,277 @@
+.luna {
+  position: fixed;
+  right: 20px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 1035;
+  font:
+    14px/1.55 'Be Vietnam Pro',
+    system-ui,
+    sans-serif;
+  color: #162335;
+  letter-spacing: normal;
+  --chat-accent: #db4214;
+  --chat-edge: #e1e5eb;
+}
+.luna button {
+  font: inherit;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.luna button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.luna button:focus-visible,
+.luna a:focus-visible {
+  outline: 3px solid #ff9b63;
+  outline-offset: 2px;
+}
+.luna .luna-launch {
+  background: #f34c15;
+  color: #fff;
+  box-shadow:
+    0 5px 22px #a22d1e36,
+    0 2px 4px #20222a1a;
+  gap: 9px;
+  border-radius: 50px;
+  font-weight: 650;
+  padding: 14px 20px;
+  min-height: 52px;
+  transition: transform 0.18s;
+}
+.luna .luna-launch:hover {
+  transform: translateY(-2px);
+  background: var(--chat-accent);
+}
+.luna .luna-launch[aria-expanded='true'] {
+  padding: 14px;
+  float: right;
+  background: #172436;
+}
+.luna-panel {
+  position: absolute;
+  right: 0;
+  bottom: 64px;
+  width: min(398px, calc(100vw - 26px));
+  height: min(628px, calc(100vh - 105px));
+  height: min(628px, calc(100dvh - 106px - env(safe-area-inset-bottom, 0px)));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--chat-edge);
+  border-radius: 22px;
+  box-shadow: 0 12px 56px #14203436;
+  background: #fff;
+  overflow: hidden;
+}
+.luna-panel header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 16px;
+  background: #19283a;
+  color: #fff;
+}
+.luna-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #fb531b;
+  color: white;
+}
+.luna-title {
+  flex: 1;
+}
+.luna-title b {
+  font-size: 16px;
+}
+.luna-title small {
+  display: block;
+  color: #d4dfe9;
+  font-size: 11px;
+}
+.luna header button {
+  height: 32px;
+  width: 32px;
+  font-size: 22px;
+  border-radius: 9px;
+}
+.luna header button:hover {
+  background: #ffffff22;
+}
+.luna-feed {
+  background: #f5f7fa;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.luna-feed p {
+  white-space: pre-wrap;
+  margin: 0;
+}
+.luna-reply,
+.luna p.luna-question {
+  max-width: 94%;
+  width: fit-content;
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.luna-reply {
+  background: #fff;
+  border: 1px solid var(--chat-edge);
+  border-bottom-left-radius: 4px;
+}
+.luna p.luna-question {
+  margin-left: auto;
+  background: #243c57;
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.luna-chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.luna-chips button,
+.luna .luna-retry {
+  border-radius: 20px;
+  border: 1px solid #facab8;
+  padding: 7px 11px;
+  color: #ad350a;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 550;
+}
+.luna-chips button:hover {
+  background: #fff1eb;
+}
+.luna .luna-retry {
+  margin-bottom: 12px;
+}
+.luna .luna-car {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  color: #162335;
+  gap: 9px;
+  text-decoration: none;
+  border-top: 1px solid var(--chat-edge);
+  margin-top: 8px;
+}
+.luna-car img {
+  width: 76px;
+  height: 60px;
+  object-fit: contain;
+}
+.luna-car span > * {
+  display: block;
+  font-size: 13px;
+}
+.luna-car span small {
+  color: #506074;
+  font-size: 11px;
+}
+.luna-car strong,
+.luna .luna-action,
+.luna .luna-info a {
+  color: #bd390e;
+  text-decoration: none;
+  font-weight: 650;
+}
+.luna .luna-action {
+  display: inline-block;
+  margin-top: 9px;
+}
+.luna-wait {
+  color: #536578;
+  padding: 8px;
+}
+.luna-compose {
+  padding: 12px 14px;
+  border-top: 1px solid var(--chat-edge);
+}
+.luna-compose small {
+  font-size: 11px;
+  color: #596779;
+}
+.luna-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.luna form {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d2d9e1;
+  padding: 5px;
+  border-radius: 14px;
+  margin: 9px 0 5px;
+}
+.luna form:focus-within {
+  border-color: #f55c25;
+  box-shadow: 0 0 0 3px #fff0eb;
+}
+.luna form input {
+  border: none;
+  background: transparent;
+  outline: none;
+  min-width: 0;
+  flex: 1;
+  padding: 6px 9px;
+  font-size: 14px;
+}
+.luna form button {
+  border-radius: 10px;
+  width: 37px;
+  height: 37px;
+  color: #fff;
+  background: var(--chat-accent);
+}
+@media (max-width: 650px) {
+  .luna {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .luna .luna-launch {
+    padding: 12px;
+    min-height: 48px;
+  }
+  .luna-launch span {
+    display: none;
+  }
+  .luna form input {
+    font-size: 16px;
+  }
+  .luna-panel {
+    bottom: 58px;
+    height: min(620px, calc(100dvh - 88px - env(safe-area-inset-bottom, 0px)));
+  }
+}
+@media (max-height: 500px) {
+  .luna-panel {
+    bottom: 0;
+    height: calc(100dvh - 32px);
+  }
+  .luna .luna-launch[aria-expanded='true'] {
+    display: none;
+  }
+  .luna-panel header {
+    padding: 6px 12px;
+  }
+  .luna-compose {
+    padding: 6px 12px;
+  }
+}

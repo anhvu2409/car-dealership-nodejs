@@ -1,8 +1,9 @@
+import {Google} from './Portal';
 import axios from "axios";
 import React, { Component } from "react";
 import MyContext from "../contexts/MyContext";
 import withRouter from "../utils/withRouter";
-import Home from "./HomeComponent";
+import { Link, Navigate } from "react-router-dom";
 
 class Login extends Component {
     static contextType = MyContext;
@@ -21,19 +22,19 @@ class Login extends Component {
             return (
                 <div className="container d-flex justify-content-center align-items-center vh-100">
                     <div className="card p-4 shadow-lg" style={{ width: '100%', maxWidth: '400px', borderRadius: '15px' }}>
-                        <h2 className="text-center text-primary mb-4">Customer Login</h2>
+                        <h2 className="text-center text-primary mb-4">Đăng nhập</h2>
                         {this.state.message && (
                             <div className="alert alert-danger text-center p-2" role="alert">
                                 {this.state.message}
                             </div>
                         )}
-                        <form>
+                        <form onSubmit={(e) => this.btnLoginClick(e)}>
                             <div className="mb-3">
                                 <input
                                     className="form-control form-control-lg"
                                     type="text"
                                     name="username"
-                                    placeholder="Username"
+                                    aria-label="Tên đăng nhập" autoComplete="username" placeholder="Tên đăng nhập"
                                     value={this.state.txtUsername}
                                     onChange={(e) => this.setState({ txtUsername: e.target.value })}
                                     required
@@ -44,7 +45,7 @@ class Login extends Component {
                                     className="form-control form-control-lg"
                                     type="password"
                                     name="password"
-                                    placeholder="Password"
+                                    aria-label="Mật khẩu" autoComplete="current-password" placeholder="Mật khẩu"
                                     value={this.state.txtPassword}
                                     onChange={(e) => this.setState({ txtPassword: e.target.value })}
                                     required
@@ -53,20 +54,24 @@ class Login extends Component {
                             <div className="d-grid mb-3">
                                 <button
                                     className="btn btn-success btn-lg"
-                                    onClick={(e) => this.btnLoginClick(e)}
+                                    type="submit"
                                 >
-                                    Login
+                                    Đăng nhập
                                 </button>
                             </div>
                         </form>
+                        <Google/>
+                        <Link to="/forgot" className="text-center text-primary">Quên mật khẩu?</Link>
                         <p className="text-center mt-3 text-muted" style={{ fontSize: '0.9rem' }}>
-                            Don't have an account? <a href="/register" className="text-decoration-none text-primary">Register</a>
+                            Bạn chưa có tài khoản? <Link to="/register" className="text-decoration-none text-primary">Đăng ký</Link>
                         </p>
+                        <Link to="/activate" className="text-center text-primary">Kích hoạt tài khoản</Link>
                     </div>
                 </div>
             );
         }
-        return (<Home />);
+        const target = this.props.location.state?.returnTo;
+        return <Navigate replace to={['/chat','/market','/checkout', '/profile', '/orders', '/requests'].includes(target) ? target : '/home'} />;
     }
 
     btnLoginClick(e) {
@@ -77,7 +82,7 @@ class Login extends Component {
             const account = { username: username, password: password };
             this.apiLogin(account);
         } else {
-            this.setState({ message: 'Please input username and password' });
+            this.setState({ message: 'Nhập tên đăng nhập và mật khẩu' });
         }
     }
 
@@ -85,17 +90,16 @@ class Login extends Component {
         axios.post('/api/customer/login', account).then((res) => {
             const result = res.data;
             if (result.success === true) {
-                console.log("Login response:", result); // Debug
                 this.context.setToken(result.token);
                 this.context.setUsername(result.customer.username);
                 this.context.setCustomer(result.customer);
-                this.props.navigate('/home');
+
             } else {
                 this.setState({ message: result.message });
             }
         }).catch((error) => {
             console.error("Login error:", error);
-            this.setState({ message: 'Login failed: ' + error.message });
+            this.setState({ message: error.response?.data?.message || 'Chưa thể đăng nhập. Vui lòng thử lại.' });
         });
     }
 }

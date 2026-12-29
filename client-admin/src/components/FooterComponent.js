@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React, { Component } from 'react';
 
 class Footer extends Component {
@@ -7,24 +8,21 @@ class Footer extends Component {
         <div className="container">
           <div className="row">
             <div className="col-md-4 mb-3">
-              <h5>TPV Auto Admin</h5>
-              <p>Manage customers, orders, and products with ease.</p>
+              <h5>Quản trị TPV Auto</h5>
+              <p>Quản lý khách hàng, kho xe và đơn đặt xe.</p>
             </div>
             <div className="col-md-4 mb-3">
-              <h5>Quick Links</h5>
+              <h5>Truy cập nhanh</h5>
               <ul className="list-unstyled">
-                <li><a href="/admin/customer" className="text-white text-decoration-none">Customers</a></li>
-                <li><a href="/admin/order" className="text-white text-decoration-none">Orders</a></li>
-                <li><a href="/admin/product" className="text-white text-decoration-none">Products</a></li>
+                <li><Link to="/admin/customer" className="text-white text-decoration-none">Khách hàng</Link></li>
+                <li><Link to="/admin/order" className="text-white text-decoration-none">Đơn hàng</Link></li>
+                <li><Link to="/admin/product" className="text-white text-decoration-none">Kho xe</Link></li>
               </ul>
             </div>
-            <div className="col-md-4 mb-3">
-              <h5>Contact Us</h5>
-              <p>Email: admin@tpvauto.com<br />Phone: (123) 456-7890</p>
-            </div>
+
           </div>
           <div className="text-center border-top pt-3 mt-3">
-            <p>&copy; {new Date().getFullYear()} TPV Auto. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} TPV Auto. </p>
           </div>
         </div>
       </footer>

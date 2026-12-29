@@ -1,3 +1,5 @@
+import productImage from '../utils/productImage';
+import money from '../utils/money';
 import axios from 'axios';
 import React, {Component} from 'react';
 import MyContext from '../contexts/MyContext';
@@ -19,12 +21,12 @@ class Product extends Component {
             return (
                 <tr key={item._id} onClick={() => this.trItemClick(item)}>
                     <td>{item._id}</td>
-                    <td>{item.name}</td>
-                    <td>{item.price}</td>
+                    <td>{item.name}{item.sample && <small className="d-block text-muted">Xe mẫu</small>}</td>
+                    <td>{money(item.price)}</td>
                     <td>{new Date(item.cdate).toLocaleString()}</td>
-                    <td>{item.category.name}</td>
+                    <td>{item.category?.name || '—'}</td>
                     <td>
-                        <img src={`data:image/jpg;base64,${item.image}`} className="img-thumbnail" width="100" alt="Product" />
+                        <img src={productImage(item.image)} className="img-thumbnail" width="100" alt="Product" />
                     </td>
                 </tr>
             );
@@ -40,16 +42,16 @@ class Product extends Component {
             <div className="container mt-4">
                 <div className="row">
                     <div className="col-md-8">
-                        <h2 className="text-center text-primary mb-4">PRODUCT LIST</h2>
-                        <table className="table table-striped table-bordered">
+                        <h2 className="text-center text-primary mb-4">Danh sách xe</h2>
+                        <div className="table-responsive"><table className="table table-striped table-bordered">
                             <thead className="table-dark">
                                 <tr>
                                     <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Price</th>
-                                    <th>Creation Date</th>
-                                    <th>Category</th>
-                                    <th>Image</th>
+                                    <th>Tên</th>
+                                    <th>Giá</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Kiểu dáng</th>
+                                    <th>Ảnh</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -58,24 +60,21 @@ class Product extends Component {
                                     <td colSpan="6" className="text-center">{pagination}</td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <div className="col-md-4">
-                        <ProductDetail item={this.state.itemSelected} curPage={this.state.curPage} updateProducts={this.updateProducts} />
+                        <ProductDetail item={this.state.itemSelected} refreshProducts={() => this.apiGetProducts(this.state.curPage)} />
                     </div>
                 </div>
             </div>
         );
     }
-    
+
     componentDidMount() {
         this.apiGetProducts(this.state.curPage);
     }
-    
-    updateProducts = (products, noPages) => { // arrow-function
-        this.setState({products: products, noPages: noPages});
-    }
-    
+
+
     //Event handlers
     lnkPageClick(index) {
         this.apiGetProducts(index);
@@ -91,7 +90,7 @@ class Product extends Component {
         axios.get('/api/admin/products?page=' + page, config).then((res) => {
             const result = res.data;
             this.setState({products: result.products, noPages: result.noPages, curPage: result.curPage});
-        });
+        }).catch(error => { if (error.response?.status !== 401) alert('Yêu cầu thất bại. Hãy kiểm tra dữ liệu rồi thử lại.'); });
     }
 }
 

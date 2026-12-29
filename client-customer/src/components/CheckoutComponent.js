@@ -1,111 +1,72 @@
-import React, { Component } from "react";
-import axios from "axios";
-import MyContext from "../contexts/MyContext";
-import withRouter from "../utils/withRouter";
+import statusText from '../utils/statusText';
+import money from '../utils/money';
+import { useContext, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
+import MyContext from '../contexts/MyContext';
 
-class Checkout extends Component {
-    static contextType = MyContext;
+export default function Checkout() {
+  const { mycart, customer, cartBusy, cartError, retryCart, token, clearCart } = useContext(MyContext);
+  const [name, setName] = useState(null);
+  const [voucher,apply]=useState('');
+  const [phone, setPhone] = useState(null);
+  const [receipt, setReceipt] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
+  const pending = useRef(null);
+  const total = mycart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-    constructor(props) {
-        super(props);
-        this.state = {
-            loading: false,
-            message: "",
-        };
+  async function submit(event) {
+    event.preventDefault();
+    if (submitting.current || cartBusy || !mycart.length) return;
+    submitting.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const payload = { voucher,
+        contact: { name: (name ?? customer?.name ?? '').trim(), phone: (phone ?? customer?.phone ?? '').trim() },
+        items: mycart.map(item => ({ productId: item._id, quantity: item.quantity, price: item.price }))
+      };
+      const signature = JSON.stringify([customer?._id || token, payload]);
+      if (pending.current?.signature !== signature) {
+        const bytes = crypto.getRandomValues(new Uint8Array(12));
+        pending.current = { signature, reference: Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('') };
+      }
+      const { data } = await axios.post('/api/customer/orders', { ...payload, reference: pending.current.reference }, {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      setReceipt(data.order);
+      clearCart();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Chưa xác nhận được kết quả. Vui lòng kiểm tra đơn trước khi thử lại.');
+    } finally {
+      submitting.current = false;
+      setBusy(false);
     }
+  }
 
-    render() {
-        const { mycart = [] } = this.context;
-        const { message, loading } = this.state;
-        const totalPrice = mycart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  if (receipt) return <main className="purchase-panel container" role="status">
+    <h1>Đã nhận đơn đặt xe</h1><p>Mã đơn <strong>{receipt._id}</strong></p>
+    {receipt.discount>0&&<p>Đã giảm {money(receipt.discount)}</p>}<p>{money(receipt.total)} · {statusText(receipt.status)}</p>
+    <p>Số điện thoại liên hệ {receipt.customer?.phone}.</p>
+    <Link className="btn btn-primary" to="/orders">Xem đơn của tôi</Link>
+  </main>;
 
-        return (
-            <div className="checkout-container container mt-4">
-                <h2>Checkout</h2>
-                {message && <div className="alert alert-info">{message}</div>}
-                {mycart.length === 0 ? (
-                    <p className="empty-cart-message">Your cart is empty.</p>
-                ) : (
-                    <div>
-                        <h4>Order Summary</h4>
-                        <table className="table table-bordered">
-                            <thead className="table-light">
-                                <tr>
-                                    <th>Product</th>
-                                    <th>Price</th>
-                                    <th>Quantity</th>
-                                    <th>Total</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {mycart.map((item) => (
-                                    <tr key={item._id || Math.random()}>
-                                        <td>{item.name}</td>
-                                        <td>${item.price.toFixed(2)}</td>
-                                        <td>{item.quantity}</td>
-                                        <td>${(item.price * item.quantity).toFixed(2)}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                        <div className="total-section d-flex justify-content-between align-items-center border-top pt-3">
-                            <h5>Total:</h5>
-                            <h5 className="fw-bold">${totalPrice.toFixed(2)}</h5>
-                        </div>
-                        <button
-                            className="btn btn-primary w-100 mt-3"
-                            onClick={this.handleConfirmOrder}
-                            disabled={loading}
-                        >
-                            {loading ? "Processing..." : "Confirm Order"}
-                        </button>
-                    </div>
-                )}
-            </div>
-        );
-    }
-
-    handleConfirmOrder = async () => {
-        const { mycart, clearCart } = this.context;
-        if (mycart.length === 0) {
-            this.setState({ message: "Your cart is empty!" });
-            return;
-        }
-        const token = this.context.token;
-        if (!token) {
-            this.setState({ message: "Please login before checkout." });
-            this.props.navigate("/login");
-            return;
-        }
-        this.setState({ loading: true, message: "" });
-        try {
-            const orderData = {
-                items: mycart.map((item) => {
-                    if (!item._id) throw new Error("Invalid product ID");
-                    return {
-                        productId: item._id,
-                        name: item.name,
-                        quantity: item.quantity,
-                        price: item.price,
-                    };
-                }),
-                total: mycart.reduce((sum, item) => sum + item.price * item.quantity, 0),
-            };
-            console.log("Sending order data:", JSON.stringify(orderData, null, 2));
-            const response = await axios.post("/api/customer/orders", orderData, {
-                headers: { Authorization: `Bearer ${token}` },
-            });
-            if (response.status === 201) {
-                this.setState({ message: "Order placed successfully!" });
-                clearCart();
-            }
-        } catch (error) {
-            console.error("Checkout error:", error);
-            const errorMessage = error.response?.data?.error || error.message || "Unknown error";
-            this.setState({ message: `Failed to place order: ${errorMessage}` });
-        }
-        this.setState({ loading: false });
-    };
+  return <main className="purchase-panel container">
+    <Link to="/cart">← Quay lại giỏ hàng</Link><h1>Xác nhận đặt xe</h1>
+    {cartBusy ? <p role="status">{cartError || 'Đang tải giỏ hàng…'} {cartError && <button onClick={retryCart}>Thử lại</button>}</p>
+      : !mycart.length ? <p>Giỏ hàng đang trống. <Link to="/inventory">Xem kho xe</Link></p>
+      : <form onSubmit={submit}>
+        <ul className="purchase-items">{mycart.map(item => <li key={item._id}><span>{item.name} × {item.quantity}</span><strong>{money(item.price * item.quantity)}</strong></li>)}</ul>
+        <label>Mã giảm giá<input className="form-control" maxLength={30} value={voucher} onChange={e=>apply(e.target.value)}/></label><p className="purchase-total">Tạm tính <strong>{money(total)}</strong></p>
+        <fieldset disabled={busy}><legend>Thông tin liên hệ</legend>
+          <label>Họ và tên<input className="form-control" required maxLength={100} autoComplete="name" value={name ?? customer?.name ?? ''} onChange={e => setName(e.target.value)} /></label>
+          <label>Số điện thoại<input className="form-control" type="tel" required minLength={7} maxLength={30} autoComplete="tel" value={phone ?? customer?.phone ?? ''} onChange={e => setPhone(e.target.value)} /></label>
+        </fieldset>
+        <p>Đại lý sẽ liên hệ để xác nhận tình trạng xe và giá bán. Bạn chưa cần thanh toán ở bước này.</p>
+        {error && <p className="alert alert-danger" role="alert">{error} <Link to="/orders">Đơn của tôi</Link></p>}
+        <button className="btn btn-primary" disabled={busy}>{busy ? 'Đang gửi…' : 'Gửi đơn đặt xe'}</button>
+      </form>}
+  </main>;
 }
-
-export default withRouter(Checkout);

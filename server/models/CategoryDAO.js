@@ -4,12 +4,7 @@ const mongoose = require('mongoose'); // Chỉ require mongoose một lần
 
 const CategoryDAO = {
     async selectAll() {
-        try {
-            return await Models.Category.find({});
-        } catch (error) {
-            console.error("❌ Error fetching categories:", error);
-            return [];
-        }
+        return await Models.Category.find({});
     },
     
     async insert(category) {

@@ -7,9 +7,9 @@ class Inform extends Component {
 
     render() {
         const { token, customer, mycart } = this.context;
-        const totalItems = mycart ? mycart.length : 0;
+        const totalItems = mycart ? mycart.reduce((sum, item) => sum + Number(item.quantity), 0) : 0;
 
-        console.log("Inform.js customer:", customer);
+
 
         return (
             <div className="customer-inform">
@@ -22,6 +22,7 @@ class Inform extends Component {
                                     <span className="separator">|</span>
                                     <Link to='/login' className="btn btn-link">Login</Link>
                                     <span className="separator">|</span>
+                                    <Link to='/cart' className="btn btn-link">Cart ({totalItems})</Link>
                                     <Link to='/activate' className="btn btn-link">Activate</Link>
                                 </div>
                             ) : (
@@ -54,7 +55,7 @@ class Inform extends Component {
         this.context.setToken('');
         this.context.setUsername('');
         this.context.setCustomer(null);
-        this.context.clearCart();
+
     }
 }
 

@@ -1,3 +1,5 @@
+import statusText from '../utils/statusText';
+import money from '../utils/money';
 import React, { Component } from "react";
 import axios from "axios";
 import MyContext from "../contexts/MyContext";
@@ -11,6 +13,7 @@ class Order extends Component {
             orders: [],
             loading: true,
             error: "",
+            selectedOrder: null,
         };
     }
 
@@ -30,16 +33,16 @@ class Order extends Component {
                 headers: { Authorization: `Bearer ${token}` },
             });
             console.log("Fetched orders:", response.data); // Debug
-            this.setState({ 
+            this.setState({
                 orders: Array.isArray(response.data) ? response.data : [],
                 loading: false
             });
         } catch (error) {
             console.error("Error fetching orders:", error.response?.data || error.message);
-            this.setState({ 
-                orders: [], 
-                loading: false, 
-                error: error.response?.data?.error || "Failed to fetch orders"
+            this.setState({
+                orders: [],
+                loading: false,
+                error: error.response?.data?.error || "Không tải được đơn hàng"
             });
         }
     };
@@ -65,7 +68,7 @@ class Order extends Component {
             }));
         } catch (error) {
             console.error("Error updating status:", error.response?.data || error.message);
-            this.setState({ 
+            this.setState({
                 error: error.response?.data?.error || `Failed to update order ${orderId}`
             });
         }
@@ -77,21 +80,29 @@ class Order extends Component {
 
         return (
             <div className="order-container container mt-4">
-                <h2 className="text-primary mb-4">Order Management</h2>
+                <h2 className="text-primary mb-4">Quản lý đơn hàng</h2>
+                {!loading && !error && <p>Doanh thu đã giao <strong>{money(orders.filter(order => order.status === 'Delivered').reduce((sum, order) => sum + (Number(order.total) || 0), 0))}</strong></p>}
+                {this.state.selectedOrder && <section className="card p-3 mb-3">
+                    <h3>Chi tiết đơn</h3>
+                    <p>Mã đơn {this.state.selectedOrder._id}</p>
+                    <p>{this.state.selectedOrder.customer?.name} · {this.state.selectedOrder.customer?.phone || "Chưa có số điện thoại"} · {this.state.selectedOrder.customer?.email}</p>
+                    <ul>{this.state.selectedOrder.items?.map((item, index) => <li key={index}>{item.product?.name} × {item.quantity}</li>)}</ul>
+                    <button className="btn btn-outline-secondary" onClick={() => this.setState({ selectedOrder: null })}>Đóng</button>
+                </section>}
                 {error && <div className="alert alert-danger">{error}</div>}
                 {loading ? (
-                    <p>Loading orders...</p>
+                    <p>Đang tải đơn…</p>
                 ) : orders.length === 0 ? (
-                    <p>No orders found.</p>
+                    <p>Chưa có đơn hàng.</p>
                 ) : (
-                    <table className="order-table table table-bordered">
+                    <div className="table-responsive"><table className="order-table table table-bordered">
                         <thead className="table-light">
                             <tr>
-                                <th>Order ID</th>
-                                <th>Customer</th>
-                                <th>Total Price</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -99,8 +110,8 @@ class Order extends Component {
                                 <tr key={order._id}>
                                     <td>{order._id}</td>
                                     <td>{order.customer?.name || "Unknown"}</td>
-                                    <td>${order.total.toFixed(2)}</td>
-                                    <td>{order.status}</td>
+                                    <td>{money(order.total)}</td>
+                                    <td>{statusText(order.status)}</td>
                                     <td>
                                         <select
                                             value={order.status}
@@ -108,20 +119,20 @@ class Order extends Component {
                                             className="form-select form-select-sm d-inline-block w-auto"
                                         >
                                             {statusOptions.map(status => (
-                                                <option key={status} value={status}>{status}</option>
+                                                <option key={status} value={status}>{statusText(status)}</option>
                                             ))}
                                         </select>
                                         <button
                                             className="btn btn-sm btn-primary ms-2"
-                                            onClick={() => alert(JSON.stringify(order, null, 2))}
+                                            onClick={() => this.setState({ selectedOrder: order })}
                                         >
-                                            View
+                                            Xem
                                         </button>
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
-                    </table>
+                    </table></div>
                 )}
             </div>
         );

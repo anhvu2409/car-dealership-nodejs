@@ -1,16 +1,31 @@
-const { Order } = require("./Models");
+const { Unit,notify } = require('./Market');
+const {Product}=require('./Models');
+const { Order, Cart } = require("./Models");
 const mongoose = require("mongoose");
 
 const OrderDAO = {
     async createOrder(order) {
         try {
-            console.log("Creating order:", JSON.stringify(order, null, 2));
-            const newOrder = new Order(order);
-            const savedOrder = await newOrder.save();
-            console.log("Order created:", JSON.stringify(savedOrder, null, 2));
-            return savedOrder;
+            return await mongoose.connection.transaction(async session => {
+                for(const row of order.items){
+                    const car=await Product.findById(row.product._id).session(session);
+                    if(!car||car.price!==row.product.price)throw new Error('soldOut');
+                    if(!car.managed)continue;
+                    for(let i=0;i<row.quantity;i++){
+                        const unit=await Unit.findOneAndUpdate({product:car._id,soldAt:null,order:null,
+                            $or:[{until:null},{until:{$lte:new Date()}}]},{$set:{order:order._id},$unset:{hold:1,until:1}},{session});
+                        if(!unit)throw new Error('soldOut');
+                    }
+                }
+                const savedOrder = await new Order(order).save({ session });
+                await Cart.updateOne({ 'customer._id': order.customer._id }, {
+                    $pull: { items: { 'product._id': { $in: order.items.map(row => row.product._id) } } }
+                }, { session });
+                return savedOrder;
+            });
         } catch (error) {
-            console.error("❌ Error creating order:", error.message, error.stack);
+            if(error.message==='soldOut')return {soldOut:true};
+            console.error('Order write failed', error.code);
             return null;
         }
     },
@@ -23,7 +38,7 @@ const OrderDAO = {
             }
             const orders = await Order.find({ "customer._id": customerId })
                 .sort({ cdate: -1 });
-            console.log("Fetched orders for customer:", customerId, "Orders:", JSON.stringify(orders, null, 2));
+
             return orders;
         } catch (error) {
             console.error("❌ Error fetching customer orders:", error.message, error.stack);
@@ -35,7 +50,7 @@ const OrderDAO = {
         try {
             const orders = await Order.find()
                 .sort({ cdate: -1 });
-            console.log("Fetched all orders:", JSON.stringify(orders, null, 2));
+
             return orders;
         } catch (error) {
             console.error("❌ Error fetching all orders:", error.message, error.stack);
@@ -49,13 +64,17 @@ const OrderDAO = {
                 console.error("Invalid orderId for updateOrderStatus:", orderId);
                 return null;
             }
-            const order = await Order.findByIdAndUpdate(
-                orderId,
-                { status },
-                { new: true }
-            );
-            console.log(`Updated order ${orderId} to status: ${status}`, JSON.stringify(order, null, 2));
-            return order;
+            return await mongoose.connection.transaction(async session=>{
+                const order=await Order.findOneAndUpdate({_id:orderId,status:{$nin:['Cancelled','Delivered']}},{status},{new:true,session});
+                if(!order)return null;
+                if(status==='Cancelled')await Unit.updateMany({order:orderId},{$unset:{order:1}},{session});
+                if(status==='Delivered')for(const row of order.items){
+                    await Unit.updateMany({order:orderId,product:row.product._id},{soldAt:new Date(),price:row.product.price},{session});
+                }
+                const labels={Pending:'chờ duyệt',Approved:'đã duyệt',Shipped:'đang giao',Delivered:'đã giao',Cancelled:'đã hủy'};
+                await notify(order.customer._id,'Đơn '+orderId.slice(-6)+' · '+labels[status],'/orders',session);
+                return order;
+            });
         } catch (error) {
             console.error("❌ Error updating order status:", error.message, error.stack);
             return null;
