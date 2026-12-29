@@ -1,6 +1,6 @@
 import { tr } from './Display';
 import { useContext, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useApi, useData, useSite, errorText, readFile } from './Portal';
 import { useShowroom } from './Showroom';
 import VehicleGrid from './VehicleGrid';
@@ -16,7 +16,12 @@ const states = {
   completed: tr('Đã bàn giao', 'Delivered'),
 };
 export default function Profile() {
-  const { setCustomer } = useContext(MyContext);
+  const { setCustomer, setToken } = useContext(MyContext);
+  const navigate = useNavigate();
+  function signOut(){
+    setToken('');
+    navigate('/home', {replace:true});
+  }
   const { data: user, error, reload } = useData('profile');
   const { activity } = useSite(),
     { cars } = useShowroom();
@@ -49,12 +54,17 @@ export default function Profile() {
       say(errorText(e));
     }
   }
-  if (!user) return <main className="hub">{error || tr('Đang tải hồ sơ…', 'Loading profile…')}</main>;
+  const heading=<div className="profile-heading">
+    <h1>{user?<>{tr('Xin chào,','Welcome,')} {user.name||user.username}</>:tr('Tài khoản của tôi','My account')}</h1>
+    <button className="profile-signout" type="button" onClick={signOut}>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/></svg>
+      {tr('Đăng xuất','Sign out')}
+    </button>
+  </div>;
+  if(!user)return <main className="hub">{heading}<p role="status">{error||tr('Đang tải hồ sơ…','Loading profile…')}</p>{error&&<button onClick={reload}>{tr('Thử lại','Retry')}</button>}</main>;
   return (
     <main className="hub">
-      <h1>
-        {tr('Xin chào,', 'Welcome,')} {user.name || user.username}
-      </h1>
+      {heading}
       <nav className="chips">
         <Link to="/orders">{tr('Đơn hàng', 'Orders')}</Link>
         <Link to="/requests">{tr('Lịch hẹn và yêu cầu', 'Appointments and requests')}</Link>

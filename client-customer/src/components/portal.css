@@ -240,3 +240,9 @@
     padding: 9px 12px;
   }
 }
+
+.profile-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.profile-heading h1{margin:0;overflow-wrap:anywhere;min-width:0}
+.body-customer .hub .profile-signout{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 17px;border:1px solid var(--line,#d7dfe7);border-radius:11px;background:var(--paper,#fff);color:var(--ink,#192432);font-weight:600;font-size:14px;min-height:44px;flex-shrink:0}
+.body-customer .hub .profile-signout:hover{border-color:var(--orange,#fa501b);color:var(--accent,#bd390e);background:var(--surface,#fff4ee)}
+@media(max-width:520px){.profile-heading{align-items:flex-start}.profile-heading h1{flex-basis:100%}}
