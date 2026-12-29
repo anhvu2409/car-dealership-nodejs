@@ -1,5 +1,8 @@
 import { tr, english } from './Display';
-import { useEffect, useRef, useState } from 'react';
+import MyContext from '../contexts/MyContext';
+import { ChatThread } from './Portal';
+import Login from './LoginComponent';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { useShowroom, Icon, fuelName, bodyName } from './Showroom';
@@ -64,6 +67,8 @@ function Result({ reply, close }) {
 }
 export default function Assistant() {
   const { pathname } = useLocation();
+  const { token } = useContext(MyContext);
+  const [staff, setStaff] = useState(false);
   const { cars } = useShowroom();
   const current = cars.find((c) => pathname === '/product/' + c._id);
   const [open, toggle] = useState(false),
@@ -82,7 +87,7 @@ export default function Assistant() {
   }, [pathname]);
   useEffect(() => () => active.current?.abort(), []);
   useEffect(() => {
-    if (!open) return;
+    if (!open || staff) return;
     input.current?.focus();
     const signal = new AbortController();
     axios
@@ -94,10 +99,10 @@ export default function Assistant() {
         if (!signal.signal.aborted) setMode('unknown');
       });
     return () => signal.abort();
-  }, [open]);
+  }, [open, staff]);
   useEffect(() => {
     if (open && history.current) history.current.scrollTop = items.length ? history.current.scrollHeight : 0;
-  }, [items, busy, open]);
+  }, [items, busy, open, staff]);
   function close() {
     toggle(false);
     launcher.current?.focus();
@@ -169,138 +174,162 @@ export default function Assistant() {
         if (e.key === 'Escape') close();
       }}
     >
-      {open && (
-        <section
-          id="tpv-assistant"
-          className="luna-panel"
-          role="dialog"
-          aria-label={tr('Trợ lý TPV Auto', 'TPV Auto advisor')}
-        >
-          <header>
-            <div className="luna-mark">
-              <Spark />
-            </div>
-            <div className="luna-title">
-              <b>TPV AI</b>
-              <small>{tr('Chuyên viên tư vấn ô tô', 'Automotive advisor')}</small>
-              <small>
-                {labels[mode] ||
-                  (mode
-                    ? tr('Chưa xác định kết nối', 'Connection unknown')
-                    : tr('Đang kết nối…', 'Connecting…'))}
-              </small>
-            </div>
-            {items.length > 0 && (
-              <button
-                type="button"
-                onClick={clear}
-                aria-label={tr('Xóa trò chuyện', 'Clear chat')}
-                title={tr('Xóa trò chuyện', 'Clear chat')}
-              >
-                ↺
+      <section
+        hidden={!open}
+        id="tpv-assistant"
+        className="luna-panel"
+        role="dialog"
+        aria-label={staff ? tr('Nhân viên TPV Auto', 'TPV Auto team') : tr('Trợ lý TPV Auto', 'TPV Auto advisor')}
+      >
+        <header>
+          {staff ? (
+            <>
+              <button type="button" className="luna-back" onClick={() => setStaff(false)}
+                aria-label={tr('Quay lại TPV AI', 'Back to TPV AI')}>
+                ← TPV AI
               </button>
-            )}
-            <button type="button" onClick={close} aria-label={tr('Đóng trợ lý', 'Close advisor')}>
-              <Icon name="close" />
-            </button>
-          </header>
-          <div
-            className="luna-feed"
-            ref={history}
-            role="log"
-            aria-live="polite"
-            aria-label={tr('Nội dung trò chuyện', 'Conversation')}
-          >
-            <div className="luna-reply">
-              <p>
-                {tr(
-                  'Chào bạn! Mình là TPV AI. Bạn đi mấy người, thường đi phố hay đi xa và dự tính chi bao nhiêu? Mình có thể chọn xe và so sánh giúp bạn.',
-                  'Hi! I can help you find cars within budget, compare models and use TPV Auto.',
-                )}
-              </p>
-            </div>
-            {items.map((row, index) =>
-              row.question ? (
-                <p key={index} className="luna-question">
-                  {row.question}
+              <div className="luna-title">
+                <b>{tr('Nhân viên TPV Auto', 'TPV Auto team')}</b>
+                <small>{tr('Nhắn trực tiếp với đại lý', 'Direct dealer chat')}</small>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="luna-mark">
+                <Spark />
+              </div>
+              <div className="luna-title">
+                <b>TPV AI</b>
+                <small>{tr('Chuyên viên tư vấn ô tô', 'Automotive advisor')}</small>
+                <small>
+                  {labels[mode] ||
+                    (mode
+                      ? tr('Chưa xác định kết nối', 'Connection unknown')
+                      : tr('Đang kết nối…', 'Connecting…'))}
+                </small>
+              </div>
+              {items.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clear}
+                  aria-label={tr('Xóa trò chuyện', 'Clear chat')}
+                  title={tr('Xóa trò chuyện', 'Clear chat')}
+                >
+                  ↺
+                </button>
+              )}
+            </>
+          )}
+          <button type="button" onClick={close} aria-label={tr('Đóng trợ lý', 'Close advisor')}>
+            <Icon name="close" />
+          </button>
+        </header>
+        {token ? (
+          <ChatThread key={token} embedded active={open && staff} />
+        ) : (
+          open && staff && <Login embedded />
+        )}
+        {open && !staff && (
+          <>
+            <div
+              className="luna-feed"
+              ref={history}
+              role="log"
+              aria-live="polite"
+              aria-label={tr('Nội dung trò chuyện', 'Conversation')}
+            >
+              <div className="luna-reply">
+                <p>
+                  {tr(
+                    'Chào bạn! Mình là TPV AI. Bạn đi mấy người, thường đi phố hay đi xa và dự tính chi bao nhiêu? Mình có thể chọn xe và so sánh giúp bạn.',
+                    'Hi! I can help you find cars within budget, compare models and use TPV Auto.',
+                  )}
                 </p>
-              ) : (
-                <div key={index}>
-                  <Result reply={row.reply} close={close} />
-                  {row.failed && (
-                    <button className="luna-retry" onClick={() => ask(row.failed)} disabled={busy}>
-                      {tr('Thử lại', 'Retry')}
+              </div>
+              {items.map((row, index) =>
+                row.question ? (
+                  <p key={index} className="luna-question">
+                    {row.question}
+                  </p>
+                ) : (
+                  <div key={index}>
+                    <Result reply={row.reply} close={close} />
+                    {row.failed && (
+                      <button className="luna-retry" onClick={() => ask(row.failed)} disabled={busy}>
+                        {tr('Thử lại', 'Retry')}
+                      </button>
+                    )}
+                  </div>
+                ),
+              )}
+              {busy && (
+                <div className="luna-wait" role="status">
+                  {tr('Đang tìm thông tin…', 'Looking up information…')}
+                </div>
+              )}
+              {!busy && (
+                <div className="luna-chips">
+                  {current && (
+                    <button onClick={() => ask(tr('Thông tin và giá xe này', 'Specs and price for this car'))}>
+                      {tr('Hỏi về', 'Ask about')} {current.name}
                     </button>
                   )}
+                  {(items.length
+                    ? [
+                        ...(last.current.length > 1 ? [tr('So sánh các xe trên', 'Compare these cars')] : []),
+                        tr('Tìm xe 5 chỗ', 'Find a 5-seat car'),
+                        tr('Đặt lịch lái thử', 'Book a test drive'),
+                      ]
+                    : suggestions
+                  ).map((s) => (
+                    <button key={s} onClick={() => ask(s)}>
+                      {s}
+                    </button>
+                  ))}
                 </div>
-              ),
-            )}
-            {busy && (
-              <div className="luna-wait" role="status">
-                {tr('Đang tìm thông tin…', 'Looking up information…')}
+              )}
+            </div>
+            <div className="luna-compose">
+              <div className="luna-info">
+                <button type="button" onClick={() => setStaff(true)}>
+                  <Icon name="chat" size={16} />
+                  {tr('Gặp nhân viên', 'Talk to our team')}
+                </button>
+                <small>
+                  {mode === 'local'
+                    ? tr('Chỉ tra cứu tại TPV', 'Search TPV only')
+                    : tr('Câu hỏi có thể gửi tới OpenAI', 'Questions may be sent to OpenAI')}
+                </small>
               </div>
-            )}
-            {!busy && (
-              <div className="luna-chips">
-                {current && (
-                  <button onClick={() => ask(tr('Thông tin và giá xe này', 'Specs and price for this car'))}>
-                    {tr('Hỏi về', 'Ask about')} {current.name}
-                  </button>
-                )}
-                {(items.length
-                  ? [
-                      ...(last.current.length > 1 ? [tr('So sánh các xe trên', 'Compare these cars')] : []),
-                      tr('Tìm xe 5 chỗ', 'Find a 5-seat car'),
-                      tr('Đặt lịch lái thử', 'Book a test drive'),
-                    ]
-                  : suggestions
-                ).map((s) => (
-                  <button key={s} onClick={() => ask(s)}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="luna-compose">
-            <div className="luna-info">
-              <Link to="/chat" onClick={close}>
-                {tr('Gặp nhân viên ↗', 'Talk to our team ↗')}
-              </Link>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  ask(draft);
+                }}
+              >
+                <input
+                  ref={input}
+                  value={draft}
+                  onChange={(e) => edit(e.target.value)}
+                  maxLength="500"
+                  autoComplete="off"
+                  aria-label={tr('Câu hỏi về xe hoặc TPV Auto', 'Ask about cars or TPV Auto')}
+                  placeholder={tr('Bạn đang tìm xe gì?', 'What are you looking for?')}
+                />
+                <button disabled={busy || !draft.trim()} aria-label={tr('Gửi câu hỏi', 'Send question')}>
+                  <Icon name="arrow" size={20} />
+                </button>
+              </form>
               <small>
-                {mode === 'local'
-                  ? tr('Chỉ tra cứu tại TPV', 'Search TPV only')
-                  : tr('Câu hỏi có thể gửi tới OpenAI', 'Questions may be sent to OpenAI')}
+                {tr(
+                  'Không gửi thông tin cá nhân hoặc mã xác nhận.',
+                  'Do not share personal data or verification codes.',
+                )}
               </small>
             </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                ask(draft);
-              }}
-            >
-              <input
-                ref={input}
-                value={draft}
-                onChange={(e) => edit(e.target.value)}
-                maxLength="500"
-                autoComplete="off"
-                aria-label={tr('Câu hỏi về xe hoặc TPV Auto', 'Ask about cars or TPV Auto')}
-                placeholder={tr('Bạn đang tìm xe gì?', 'What are you looking for?')}
-              />
-              <button disabled={busy || !draft.trim()} aria-label={tr('Gửi câu hỏi', 'Send question')}>
-                <Icon name="arrow" size={20} />
-              </button>
-            </form>
-            <small>
-              {tr(
-                'Không gửi thông tin cá nhân hoặc mã xác nhận.',
-                'Do not share personal data or verification codes.',
-              )}
-            </small>
-          </div>
-        </section>
-      )}
+          </>
+        )}
+      </section>
       <button
         type="button"
         ref={launcher}
@@ -308,7 +337,11 @@ export default function Assistant() {
         aria-expanded={open}
         aria-controls={open ? 'tpv-assistant' : undefined}
         aria-label={
-          open ? tr('Thu gọn trợ lý', 'Minimize advisor') : tr('Mở trợ lý TPV Auto', 'Open TPV Auto advisor')
+          open
+            ? tr('Thu gọn trợ lý', 'Minimize advisor')
+            : staff
+              ? tr('Mở chat nhân viên', 'Open team chat')
+              : tr('Mở trợ lý TPV Auto', 'Open TPV Auto advisor')
         }
         onClick={() => toggle((v) => !v)}
       >
@@ -316,8 +349,8 @@ export default function Assistant() {
           <Icon name="down" />
         ) : (
           <>
-            <Spark />
-            <span>TPV AI</span>
+            {staff ? <Icon name="chat" /> : <Spark />}
+            <span>{staff ? tr('Nhân viên', 'Our team') : 'TPV AI'}</span>
           </>
         )}
       </button>

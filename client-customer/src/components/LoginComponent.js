@@ -15,18 +15,28 @@ class Login extends Component {
       txtUsername: '',
       txtPassword: '',
       message: '',
+      busy: false,
     };
   }
 
+  componentWillUnmount() {
+    this.request?.abort();
+  }
+
   render() {
+    const { embedded } = this.props;
     if (this.context.token === '') {
       return (
-        <div className="container d-flex justify-content-center align-items-center vh-100">
+        <div className={embedded ? 'luna-signin' : 'container d-flex justify-content-center align-items-center vh-100'}>
           <div
-            className="card p-4 shadow-lg"
+            className={embedded ? 'card p-3' : 'card p-4 shadow-lg'}
             style={{ width: '100%', maxWidth: '400px', borderRadius: '15px' }}
           >
-            <h2 className="text-center text-primary mb-4">{tr('Đăng nhập', 'Sign in')}</h2>
+            {embedded ? (
+              <p>{tr('Đăng nhập để nhắn trực tiếp với nhân viên TPV Auto.', 'Sign in to chat directly with the TPV Auto team.')}</p>
+            ) : (
+              <h2 className="text-center text-primary mb-4">{tr('Đăng nhập', 'Sign in')}</h2>
+            )}
             {this.state.message && (
               <div className="alert alert-danger text-center p-2" role="alert">
                 {this.state.message}
@@ -38,6 +48,7 @@ class Login extends Component {
                   className="form-control form-control-lg"
                   type="text"
                   name="username"
+                  autoFocus={embedded}
                   aria-label={tr('Tên đăng nhập', 'Username')}
                   autoComplete="username"
                   placeholder={tr('Tên đăng nhập', 'Username')}
@@ -60,8 +71,8 @@ class Login extends Component {
                 />
               </div>
               <div className="d-grid mb-3">
-                <button className="btn btn-success btn-lg" type="submit">
-                  {tr('Đăng nhập', 'Sign in')}
+                <button className="btn btn-success btn-lg" type="submit" disabled={this.state.busy}>
+                  {this.state.busy ? tr('Đang đăng nhập…', 'Signing in…') : tr('Đăng nhập', 'Sign in')}
                 </button>
               </div>
             </form>
@@ -117,21 +128,27 @@ class Login extends Component {
   }
 
   apiLogin(account) {
+    if (this.state.busy) return;
+    this.setState({ busy: true, message: '' });
+    const request = new AbortController();
+    this.request = request;
     axios
-      .post('/api/customer/login', account)
+      .post('/api/customer/login', account, { signal: request.signal, timeout: 15000 })
       .then((res) => {
+        if (request.signal.aborted) return;
         const result = res.data;
         if (result.success === true) {
           this.context.setToken(result.token);
           this.context.setUsername(result.customer.username);
           this.context.setCustomer(result.customer);
         } else {
-          this.setState({ message: result.message });
+          this.setState({ busy: false, message: result.message });
         }
       })
       .catch((error) => {
-        console.error('Login error:', error);
+        if (request.signal.aborted) return;
         this.setState({
+          busy: false,
           message:
             error.response?.data?.message ||
             tr('Chưa thể đăng nhập. Vui lòng thử lại.', 'Sign-in failed. Please try again.'),

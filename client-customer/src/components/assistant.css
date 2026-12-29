@@ -182,8 +182,7 @@
   font-size: 11px;
 }
 .luna-car strong,
-.luna .luna-action,
-.luna .luna-info a {
+.luna .luna-action {
   color: #bd390e;
   text-decoration: none;
   font-weight: 650;
@@ -212,7 +211,7 @@
   flex-wrap: wrap;
   gap: 3px;
 }
-.luna form {
+.luna-compose form {
   display: flex;
   align-items: center;
   border: 1px solid #d2d9e1;
@@ -220,11 +219,11 @@
   border-radius: 14px;
   margin: 9px 0 5px;
 }
-.luna form:focus-within {
+.luna-compose form:focus-within {
   border-color: #f55c25;
   box-shadow: 0 0 0 3px #fff0eb;
 }
-.luna form input {
+.luna-compose form input {
   border: none;
   background: transparent;
   outline: none;
@@ -233,12 +232,77 @@
   padding: 6px 9px;
   font-size: 14px;
 }
-.luna form button {
+.luna-compose form button {
   border-radius: 10px;
   width: 37px;
   height: 37px;
   color: #fff;
   background: var(--chat-accent);
+}
+
+.luna-panel[hidden] {
+  display: none;
+}
+.luna header .luna-back {
+  width: auto;
+  padding: 0 10px;
+  background: #ffffff18;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.luna .luna-info button {
+  padding: 5px 0;
+  color: var(--chat-accent);
+  font-weight: 650;
+  gap: 5px;
+}
+.luna .luna-info button:hover {
+  text-decoration: underline;
+}
+.luna .messages {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.luna .messages > div {
+  padding: 12px 14px;
+  flex-shrink: 0;
+}
+.luna .messages p {
+  margin: 0;
+}
+.luna .luna-signin {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+}
+.luna-signin .card {
+  border-color: var(--chat-edge);
+}
+.luna .luna-signin form {
+  background: transparent;
+}
+.luna .luna-signin input {
+  font-size: 16px;
+}
+.luna .luna-signin form button {
+  background: var(--chat-accent);
+  color: white;
+  font-weight: 600;
+}
+.luna .luna-signin form button:hover {
+  filter: brightness(0.92);
+}
+.luna-compose [role='alert'] {
+  margin: 0;
+  color: var(--chat-accent);
 }
 @media (max-width: 650px) {
   .luna {
@@ -252,7 +316,7 @@
   .luna-launch span {
     display: none;
   }
-  .luna form input {
+  .luna-compose form input {
     font-size: 16px;
   }
   .luna-panel {

@@ -1,4 +1,5 @@
 import { tr } from './Display';
+import { Icon } from './Showroom';
 import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
@@ -27,12 +28,17 @@ export function useData(path, interval = 0) {
   useEffect(() => {
     if (!path) return;
     let active = true;
+    let loading = false;
     async function load() {
+      if (loading) return;
+      loading = true;
       try {
         const data = await api(path);
         if (active) set({ path, data, api });
       } catch (e) {
-        if (active) set({ path, error: errorText(e), api });
+        if (active) set({ path, error: errorText(e), status: e.response?.status, api });
+      } finally {
+        loading = false;
       }
     }
     load();
@@ -189,30 +195,106 @@ export function Reset() {
     </main>
   );
 }
-export function Chat() {
-  const { data, error, reload } = useData('chat', 5000),
-    api = useApi();
-  const [message, say] = useState(''),
-    [busy, wait] = useState(false);
+export function ChatThread({ embedded = false, active = true }) {
+  const { setToken } = useContext(MyContext);
+  const { data, error, status, reload } = useData(active ? 'chat' : null, 5000);
+  const api = useApi();
+  const [draft, edit] = useState('');
+  const [failure, fail] = useState('');
+  const [busy, wait] = useState(false);
   const list = useRef();
+  const input = useRef();
+  const newest = data?.[data.length - 1]?._id;
+
+  useEffect(() => {
+    if (active && embedded) input.current?.focus();
+  }, [active, embedded]);
+  useEffect(() => {
+    if (status === 401) setToken('');
+  }, [setToken, status]);
   useEffect(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
-  }, [data?.length]);
+  }, [newest, active]);
+
   async function send(e) {
     e.preventDefault();
-    const form = e.currentTarget;
+    const text = draft.trim();
+    if (busy || !text) return;
     wait(true);
+    fail('');
     try {
-      await api('chat', 'post', { text: form.elements.text.value });
-      form.reset();
+      await api('chat', 'post', { text });
+      edit('');
       reload();
-      say('');
-    } catch (e) {
-      say(errorText(e));
+      input.current?.focus();
+    } catch (err) {
+      fail(errorText(err));
     } finally {
       wait(false);
     }
   }
+
+  if (!active) return null;
+  const sendLabel = tr('Gửi tin nhắn', 'Send message');
+  const field = {
+    ref: input,
+    name: 'text',
+    'aria-label': tr('Tin nhắn', 'Message'),
+    placeholder: tr('Bạn muốn hỏi về xe nào?', 'Which car are you interested in?'),
+    maxLength: 1000,
+    required: true,
+    readOnly: busy,
+    value: draft,
+    onChange: (e) => edit(e.target.value),
+  };
+  return (
+    <>
+      <div className="messages" ref={list} role="log" aria-label={tr('Tin nhắn với đại lý', 'Dealer messages')}>
+        {!data && !error && <p>{tr('Đang tải tin nhắn…', 'Loading messages…')}</p>}
+        {data?.length === 0 && (
+          <div>
+            <b>TPV Auto</b>
+            <p>{tr('Bạn cần tư vấn xe nào? Hãy để lại câu hỏi tại đây nhé.', 'Which car can we help you with? Leave a message here.')}</p>
+          </div>
+        )}
+        {data?.map((m) => (
+          <div key={m._id} className={m.staff ? '' : 'mine'}>
+            <small>
+              {m.staff ? 'TPV Auto' : tr('Bạn', 'You')} · {new Date(m.createdAt).toLocaleString(tr('vi-VN', 'en-GB'))}
+            </small>
+            <br />
+            {m.text}
+          </div>
+        ))}
+        {error && (
+          <p role="alert">
+            {error}{' '}
+            <button type="button" className={embedded ? 'luna-retry' : 'tp-btn'} onClick={reload}>
+              {tr('Thử lại', 'Retry')}
+            </button>
+          </p>
+        )}
+      </div>
+      <div className={embedded ? 'luna-compose' : undefined}>
+        {failure && <p role="alert">{failure}</p>}
+        <form onSubmit={send}>
+          {embedded ? <input {...field} autoComplete="off" /> : <textarea {...field} />}
+          <button className={embedded ? undefined : 'tp-btn'} disabled={busy || !draft.trim()} aria-label={sendLabel}>
+            {embedded ? <Icon name="arrow" size={20} /> : sendLabel}
+          </button>
+        </form>
+        {embedded && (
+          <small role="status">
+            {busy ? tr('Đang gửi…', 'Sending…') : tr('Bạn sẽ được thông báo khi nhân viên trả lời.', 'We’ll notify you when our team replies.')}
+          </small>
+        )}
+      </div>
+    </>
+  );
+}
+
+export function Chat() {
+  const { token } = useContext(MyContext);
   return (
     <main className="hub narrow">
       <h1>{tr('Trò chuyện với TPV', 'Chat with TPV')}</h1>
@@ -222,30 +304,7 @@ export function Chat() {
           'Leave a question. We will notify you when our team replies.',
         )}
       </p>
-      <div className="messages" ref={list}>
-        {data?.map((m) => (
-          <div key={m._id} className={m.staff ? '' : 'mine'}>
-            <small>
-              {m.staff ? 'TPV Auto' : tr('Bạn', 'You')} · {new Date(m.createdAt).toLocaleString('vi-VN')}
-            </small>
-            <br />
-            {m.text}
-          </div>
-        ))}
-      </div>
-      <form onSubmit={send}>
-        <textarea
-          aria-label={tr('Tin nhắn', 'Message')}
-          name="text"
-          placeholder={tr('Bạn muốn hỏi về xe nào?', 'Which car are you interested in?')}
-          maxLength="1000"
-          required
-        />
-        <button className="tp-btn" disabled={busy}>
-          {tr('Gửi tin nhắn', 'Send message')}
-        </button>
-      </form>
-      <p role="status">{message || error}</p>
+      <ChatThread key={token} />
     </main>
   );
 }
