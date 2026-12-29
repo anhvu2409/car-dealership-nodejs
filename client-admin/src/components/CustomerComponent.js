@@ -1,3 +1,4 @@
+import { tr } from './Display';
 import statusText from '../utils/statusText';
 import money from '../utils/money';
 import axios from 'axios';
@@ -12,7 +13,7 @@ class Customer extends Component {
     this.state = {
       customers: [],
       orders: [],
-      order: null
+      order: null,
     };
   }
 
@@ -23,13 +24,10 @@ class Customer extends Component {
         <td>{item.username}</td>
         <td>{item.name}</td>
         <td>{item.email}</td>
-        <td>{item.active ? 'Đang hoạt động' : 'Chưa kích hoạt'}</td>
+        <td>{item.active ? tr('Đang hoạt động', 'Active') : tr('Chưa kích hoạt', 'Not activated')}</td>
         <td>
           {item.active === 0 ? (
-            <button
-              className="btn btn-link text-primary action-btn"
-              onClick={() => this.lnkEmailClick(item)}
-            >
+            <button className="btn btn-link text-primary action-btn" onClick={() => this.lnkEmailClick(item)}>
               Email
             </button>
           ) : (
@@ -37,7 +35,7 @@ class Customer extends Component {
               className="btn btn-link text-danger action-btn"
               onClick={() => this.lnkDeactiveClick(item)}
             >
-              Tạm khóa
+              {tr('Tạm khóa', 'Suspended')}
             </button>
           )}
         </td>
@@ -56,17 +54,17 @@ class Customer extends Component {
 
     return (
       <div className="customer-management">
-        <h2 className="text-primary mb-4">Danh sách khách hàng</h2>
+        <h2 className="text-primary mb-4">{tr('Danh sách khách hàng', 'Customer list')}</h2>
         <div className="table-responsive">
           <table className="table table-hover customer-table">
             <thead>
               <tr>
                 <th scope="col">ID</th>
-                <th scope="col">Tên đăng nhập</th>
-                <th scope="col">Tên</th>
+                <th scope="col">{tr('Tên đăng nhập', 'Username')}</th>
+                <th scope="col">{tr('Tên', 'Name')}</th>
                 <th scope="col">Email</th>
-                <th scope="col">Trạng thái</th>
-                <th scope="col">Thao tác</th>
+                <th scope="col">{tr('Trạng thái', 'Status')}</th>
+                <th scope="col">{tr('Thao tác', 'Actions')}</th>
               </tr>
             </thead>
             <tbody>{customers}</tbody>
@@ -75,16 +73,16 @@ class Customer extends Component {
 
         {this.state.orders.length > 0 && (
           <div className="mt-4">
-            <h2>Đơn đặt xe</h2>
+            <h2>{tr('Đơn đặt xe', 'Orders')}</h2>
             <div className="table-responsive">
               <table className="table table-hover order-table">
                 <thead>
                   <tr>
                     <th scope="col">ID</th>
-                    <th scope="col">Ngày tạo</th>
-                    <th scope="col">Tên khách hàng</th>
-                    <th scope="col">Tổng cộng</th>
-                    <th scope="col">Trạng thái</th>
+                    <th scope="col">{tr('Ngày tạo', 'Created')}</th>
+                    <th scope="col">{tr('Tên khách hàng', 'Customer name')}</th>
+                    <th scope="col">{tr('Tổng cộng', 'Total')}</th>
+                    <th scope="col">{tr('Trạng thái', 'Status')}</th>
                   </tr>
                 </thead>
                 <tbody>{orders}</tbody>
@@ -95,18 +93,18 @@ class Customer extends Component {
 
         {this.state.order && (
           <div className="mt-4">
-            <h2>Chi tiết đơn</h2>
+            <h2>{tr('Chi tiết đơn', 'Order details')}</h2>
             <div className="table-responsive">
               <table className="table order-detail-table">
                 <thead>
                   <tr>
-                    <th scope="col">STT</th>
-                    <th scope="col">Mã xe</th>
-                    <th scope="col">Tên xe</th>
-                    <th scope="col">Ảnh</th>
-                    <th scope="col">Giá</th>
-                    <th scope="col">Số lượng</th>
-                    <th scope="col">Thành tiền</th>
+                    <th scope="col">{tr('STT', 'No.')}</th>
+                    <th scope="col">{tr('Mã xe', 'Vehicle ID')}</th>
+                    <th scope="col">{tr('Tên xe', 'Model')}</th>
+                    <th scope="col">{tr('Ảnh', 'Image')}</th>
+                    <th scope="col">{tr('Giá', 'Price')}</th>
+                    <th scope="col">{tr('Số lượng', 'Quantity')}</th>
+                    <th scope="col">{tr('Thành tiền', 'Subtotal')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -161,50 +159,64 @@ class Customer extends Component {
 
   apiGetCustomers() {
     const config = { headers: { 'x-access-token': this.context.token } };
-    axios.get('/api/admin/customers', config).then((res) => {
-      this.setState({ customers: res.data });
-    }).catch((error) => {
-      console.error('Error fetching customers:', error);
-      alert('Không tải được khách hàng.');
-    });
+    axios
+      .get('/api/admin/customers', config)
+      .then((res) => {
+        this.setState({ customers: res.data });
+      })
+      .catch((error) => {
+        console.error('Error fetching customers:', error);
+        alert(tr('Không tải được khách hàng.', 'Could not load customers.'));
+      });
   }
 
   apiGetOrdersByCustID(cid) {
     const config = { headers: { 'x-access-token': this.context.token } };
-    axios.get('/api/admin/orders/customer/' + cid, config).then((res) => {
-      if (cid === this.selectedCustomer) this.setState({ orders: res.data });
-    }).catch((error) => {
-      console.error('Error fetching orders:', error);
-      if (cid === this.selectedCustomer) this.setState({ orders: [] });
-    });
+    axios
+      .get('/api/admin/orders/customer/' + cid, config)
+      .then((res) => {
+        if (cid === this.selectedCustomer) this.setState({ orders: res.data });
+      })
+      .catch((error) => {
+        console.error('Error fetching orders:', error);
+        if (cid === this.selectedCustomer) this.setState({ orders: [] });
+      });
   }
 
   apiPutCustomerDeactive(id) {
     const config = { headers: { 'x-access-token': this.context.token } };
-    axios.put('/api/admin/customers/deactive/' + id, {}, config).then((res) => {
-      if (res.data) {
-        this.apiGetCustomers();
-      } else {
-        alert('Error! An error occurred. Please try again later.');
-      }
-    }).catch((error) => {
-      console.error('Error deactivating customer:', error);
-      alert('Không thể tạm khóa tài khoản.');
-    });
+    axios
+      .put('/api/admin/customers/deactive/' + id, {}, config)
+      .then((res) => {
+        if (res.data) {
+          this.apiGetCustomers();
+        } else {
+          alert('Error! An error occurred. Please try again later.');
+        }
+      })
+      .catch((error) => {
+        console.error('Error deactivating customer:', error);
+        alert(tr('Không thể tạm khóa tài khoản.', 'Could not suspend account.'));
+      });
   }
 
   apiGetCustomerSendmail(id) {
     const config = { headers: { 'x-access-token': this.context.token } };
-    axios.get('/api/admin/customers/sendmail/' + id, config).then((res) => {
-      if (res.data?.success) {
-        alert('Đã gửi email kích hoạt.');
-      } else {
-        alert('Không gửi được email kích hoạt.');
-      }
-    }).catch((error) => {
-      console.error('Error sending verification email:', error);
-      alert('Chưa gửi được email kích hoạt. Hãy thử lại.');
-    });
+    axios
+      .get('/api/admin/customers/sendmail/' + id, config)
+      .then((res) => {
+        if (res.data?.success) {
+          alert(tr('Đã gửi email kích hoạt.', 'Activation email sent.'));
+        } else {
+          alert(tr('Không gửi được email kích hoạt.', 'Could not send activation email.'));
+        }
+      })
+      .catch((error) => {
+        console.error('Error sending verification email:', error);
+        alert(
+          tr('Chưa gửi được email kích hoạt. Hãy thử lại.', 'Could not send activation email. Please retry.'),
+        );
+      });
   }
 }
 
