@@ -277,6 +277,8 @@ router.post(
       );
     }
     if (kind === 'branch') check(!title.includes('|'));
+    const priced = kind === 'part' || kind === 'service';
+    if (priced) check(req.body.price != null && req.body.price !== '', 'Vui lòng nhập giá bán bằng đồng.');
     const image = photo(req.body.image);
     const data = {
       kind,
@@ -286,12 +288,12 @@ router.post(
       titleEn: text(req.body.titleEn, 120, true),
       bodyEn: text(req.body.bodyEn, kind === 'news' ? 20000 : 3000, true),
       sku: kind === 'part' ? text(req.body.sku, 60, true) : '',
-      price: ['part', 'service'].includes(kind) && req.body.price != null && req.body.price !== ''
+      price: priced
         ? number(req.body.price, 1, 1000000000000) : null,
       body,
       link,
       image,
-      visible: true,
+      visible: !(kind === 'news' && req.body.publicationState === 'draft'),
       country: text(req.body.country, 80, true),
       models: text(req.body.models, 350, true),
     };

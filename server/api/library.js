@@ -5,10 +5,21 @@ const kinds = ['part', 'service', 'news'];
 // These read-only defaults keep an existing showroom useful without a data
 // migration. Editing or hiding a default creates a persistent override by ID.
 const defaults = require('./libraryDefaults').map(({ key, ...item }) => ({
-  ...item, visible: true, _id: '7470766175746f000000' + key,
+  ...item, visible: item.kind !== 'news', _id: '7470766175746f000000' + key,
 }));
 function starter(id) {
   return defaults.find((row) => row._id === String(id));
+}
+
+function present(row) {
+  const base = starter(row._id);
+  if (!base || row.kind === 'news') return row;
+  return {
+    ...row,
+    price: row.price ?? base.price,
+    sku: row.sku ?? base.sku,
+    cover: row.image ? '' : '/api/customer/workshop-photos/' + base.art + '.jpg',
+  };
 }
 
 async function list(kind) {
@@ -23,14 +34,14 @@ async function list(kind) {
     } }] : []),
   ]);
   const saved = new Set(rows.map((r) => String(r._id)));
-  return rows.concat(defaults.filter((d) => (!kind || kind === d.kind) && !saved.has(d._id)));
+  return rows.concat(defaults.filter((d) => (!kind || kind === d.kind) && !saved.has(d._id))).map(present);
 }
 
 async function get(kind, id) {
   const entry = await Content.findById(oid(id)).lean() || starter(id);
   check(entry && entry.visible && entry.kind === kind && kinds.includes(kind),
     'Nội dung này không còn được đăng.', 404);
-  return entry;
+  return present(entry);
 }
 
 async function update(id, fields) {

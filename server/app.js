@@ -25,6 +25,7 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
+app.use('/api/customer/workshop-photos', express.static(path.join(__dirname, 'assets/workshop')));
 app.use('/api/customer/assistant', require('./api/assistant'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));

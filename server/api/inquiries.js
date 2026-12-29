@@ -43,7 +43,7 @@ const schema = new mongoose.Schema(
     quantity: Number,
     year: Number,
     km: Number,
-    target: { id: mongoose.Schema.Types.ObjectId, name: String, price: Number },
+    target: { id: mongoose.Schema.Types.ObjectId, name: String, price: Number, sku: String },
     branch: String,
     slot: String,
     slotKey: { type: String, sparse: true, unique: true },
@@ -149,7 +149,9 @@ router.post('/customer/inquiries', optionalLogin, async (req, res) => {
     }
     if (data.type === 'part' || data.type === 'service') {
       const entry = await library.get(data.type, req.body.targetId);
-      data.target = { id: entry._id, name: entry.title, price: entry.price };
+      if (!entry.price || (req.body.expectedPrice != null && req.body.expectedPrice !== entry.price))
+        return res.status(409).json({ message: 'Giá đã thay đổi. Vui lòng tải lại trang để xem giá mới.' });
+      data.target = { id: entry._id, name: entry.title, price: entry.price, sku: entry.sku };
     } else if (req.body.targetId) {
       const car = await Product.findById(req.body.targetId).select('name price').lean();
       if (!car) {

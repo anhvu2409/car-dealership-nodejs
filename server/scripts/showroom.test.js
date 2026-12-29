@@ -472,7 +472,29 @@ test('showroom integration on an isolated replica', { timeout: 180000 }, async t
         await ask('Xe nào?',[],429);
     });
 
-    await t.test('catalogue entries support publication, photo, article detail and guest quotes', async () => {
+    await t.test('priced catalogue and photo assets are available, news needs publication', async () => {
+        for (const kind of ['part','service']) {
+            const entries = await request('customer/library/'+kind);
+            assert.ok(entries.length > 0);
+            for (const row of entries) {
+                assert.ok(row.price > 0);
+                const photo = await request(row.cover.slice('/api/'.length));
+                assert.ok(photo.length > 1000);
+                assert.equal(photo.readUInt16BE(0),0xffd8);
+            }
+            await request('admin/content','POST',{kind,title:'Test',body:'Demo'},staff,400);
+        }
+        const [draft] = (await request('admin/content','GET',null,staff)).filter(x=>x.kind==='news');
+        assert.equal(draft.visible,false);
+        const path = 'customer/library/news/'+draft._id;
+        await request(path,'GET',null,null,404);
+        await request('admin/content','POST',{...draft,id:draft._id,publicationState:'draft'},staff);
+        await request(path,'GET',null,null,404);
+        await request('admin/content/'+draft._id,'PATCH',{visible:true},staff);
+        assert.equal((await request(path)).title,draft.title);
+        await request('admin/content/'+draft._id,'PATCH',{visible:false},staff);
+    });
+    await t.test('catalogue entries support publication, photo, article detail and purchase requests', async () => {
         const parts = await request('customer/library/part');
         const sample = parts[0];
         assert.equal(sample.kind, 'part');
@@ -483,12 +505,14 @@ test('showroom integration on an isolated replica', { timeout: 180000 }, async t
         await request('customer/inquiries', 'POST', form, null, 404);
         await request('admin/content', 'POST', {...sample, id:sample._id, price:350000, sku:'KIT-01'}, staff);
         await request('customer/inquiries', 'POST', {...form, quantity:0}, null, 400);
-        const receipt = await request('customer/inquiries', 'POST', {...form, price:1}, null, 201);
+        await request('customer/inquiries', 'POST', {...form,expectedPrice:sample.price},null,409);
+        const receipt = await request('customer/inquiries', 'POST', {...form, price:1,expectedPrice:350000}, null, 201);
         const results = await request('admin/inquiries?type=part','GET',null,staff);
         assert.equal(results.total,1);
         assert.equal(results.items[0].reference, receipt.reference);
         assert.equal(results.items[0].quantity, 2);
         assert.equal(results.items[0].target.price,350000);
+        assert.equal(results.items[0].target.sku,'KIT-01');
         const article = {kind:'news',topic:'Car',title:'Road trip',body:'long '.repeat(800),image};
         const saved = await request('admin/content','POST',article,staff,201);
         const path = 'customer/library/news/' + saved._id;

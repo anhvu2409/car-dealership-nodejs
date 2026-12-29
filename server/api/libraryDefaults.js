@@ -1,6 +1,15 @@
-// Original examples for the public catalogue. No stock or prices are assumed.
+// Editable demonstration prices in VND. Changing a price in Admin overrides the default.
+const prices = {
+  '0101': 250000, '0102': 380000, '0103': 1890000,
+  '0104': 1250000, '0105': 1650000, '0106': 3200000,
+  '0201': 350000, '0202': 2800000, '0203': 850000,
+  '0204': 5500000, '0205': 250000,
+};
 function item(key, kind, art, topic, topicEn, title, titleEn, body, bodyEn) {
-  return { key, kind, art, topic, topicEn, title, titleEn, body, bodyEn };
+  const item = { key, kind, art, topic, topicEn, title, titleEn, body, bodyEn };
+  if (kind === 'part') item.sku = 'TPV-' + key;
+  if (prices[key]) item.price = prices[key];
+  return item;
 }
 module.exports = [
   item('0101', 'part', 'filter', 'Bảo dưỡng', 'Maintenance', 'Lọc gió điều hòa', 'Cabin air filter',
@@ -10,30 +19,30 @@ module.exports = [
     'Bộ gạt bên lái và bên phụ. Ghi rõ dòng xe để đối chiếu chiều dài và kiểu ngàm của từng bên.',
     'A pair of front blades. Share your model so the team can match lengths and connectors for each side.'),
   item('0103', 'part', 'camera', 'Điện tử', 'Electronics', 'Camera hành trình', 'Dash camera',
-    'Chọn ghi hình phía trước hoặc cả trước và sau. Ghi thêm nhu cầu lưu trữ và lắp đặt khi hỏi giá.',
-    'Choose a front or dual camera. Include storage and installation preferences with your request.'),
+    'Chọn ghi hình phía trước hoặc cả trước và sau. Giá mẫu áp dụng cho một camera trước, chưa gồm thẻ nhớ và công lắp.',
+    'Choose a front or dual camera. The sample price covers one front camera, excluding storage and installation.'),
   item('0104', 'part', 'mat', 'Nội thất', 'Interior', 'Thảm lót sàn theo xe', 'Fitted floor mats',
     'Bộ thảm theo sơ đồ ghế của từng phiên bản. Cho biết số hàng ghế, màu và chất liệu bạn muốn.',
     'Mats matched to your seating layout. Specify the number of rows, colour and material.'),
   item('0105', 'part', 'battery', 'Điện tử', 'Electronics', 'Ắc quy khởi động', 'Starter battery',
     'Cung cấp dòng xe, năm sản xuất và phiên bản động cơ để kỹ thuật viên kiểm tra quy cách phù hợp.',
     'Provide the model, year and engine version so a technician can verify compatibility.'),
-  item('0106', 'part', 'wheel', 'Ngoại thất', 'Exterior', 'Mâm xe', 'Alloy wheels',
+  item('0106', 'part', 'wheel', 'Ngoại thất', 'Exterior', 'Mâm hợp kim (1 chiếc)', 'Alloy wheel (single)',
     'Gửi kích thước mâm đang sử dụng và kiểu dáng yêu thích. Đại lý xác nhận quy cách trước khi báo giá.',
     'Include current wheel size and desired style. The dealer checks fitment before issuing a quote.'),
-  item('0201', 'service', 'tools', 'Sửa chữa', 'Repair', 'Kiểm tra và sửa chữa ô tô', 'Diagnostics and repairs',
-    'Mô tả hiện tượng, thời điểm xuất hiện và lịch sử sửa gần nhất. Xưởng tiếp nhận xe, kiểm tra và trao đổi phương án cùng chi phí trước khi thực hiện.',
-    'Describe the issue, when it occurs and recent work. The workshop will inspect the car and discuss options and costs before proceeding.'),
-  item('0202', 'service', 'camera', 'Nâng cấp', 'Upgrades', 'Lắp camera và cảm biến', 'Camera and sensor fitting',
+  item('0201', 'service', 'tools', 'Sửa chữa', 'Repair', 'Kiểm tra và chẩn đoán lỗi', 'Vehicle diagnostics',
+    'Mô tả hiện tượng, thời điểm xuất hiện và lịch sử sửa gần nhất. Giá gồm công kiểm tra ban đầu. Chi phí sửa chữa và phụ tùng thay thế được xác nhận riêng trước khi thực hiện.',
+    'Describe the issue, when it occurs and recent work. The listed fee covers the initial inspection. Repair and parts costs are confirmed separately.'),
+  item('0202', 'service', 'parking', 'Nâng cấp', 'Upgrades', 'Lắp camera và cảm biến', 'Camera and sensor fitting',
     'Tư vấn vị trí, khả năng tương thích với màn hình hiện có và chi phí lắp đặt. Ghi rõ nếu bạn đã có sẵn thiết bị.',
     'Discuss placement, compatibility with your existing display and fitting costs. Tell us if you already have the device.'),
-  item('0203', 'service', 'filter', 'Bảo dưỡng', 'Maintenance', 'Bảo dưỡng định kỳ', 'Scheduled maintenance',
+  item('0203', 'service', 'oil', 'Bảo dưỡng', 'Maintenance', 'Bảo dưỡng định kỳ', 'Scheduled maintenance',
     'Mang theo lịch sử bảo dưỡng nếu có. Kỹ thuật viên sẽ đối chiếu số km và lịch theo xe để lập danh sách công việc và báo giá.',
     'Bring your service history if available. A technician will review mileage and the vehicle service schedule before preparing a quote.'),
   item('0204', 'service', 'audio', 'Nâng cấp', 'Upgrades', 'Nâng cấp âm thanh', 'Audio upgrades',
     'Trao đổi về nguồn phát, hệ loa nguyên bản và trải nghiệm nghe mong muốn. Xưởng đề xuất phương án theo ngân sách của bạn.',
     'Discuss your audio source, current speakers and listening preferences. The team will suggest options within your budget.'),
-  item('0205', 'service', 'wiper', 'Sửa chữa', 'Repair', 'Kiểm tra hệ thống điều hòa', 'Air conditioning inspection',
+  item('0205', 'service', 'ac', 'Sửa chữa', 'Repair', 'Kiểm tra hệ thống điều hòa', 'Air conditioning inspection',
     'Đặt lịch kiểm tra khi điều hòa hoạt động khác thường. Ghi chú các chế độ đã dùng và tình trạng luồng gió để xưởng chuẩn bị tiếp nhận.',
     'Book an inspection for changes in air conditioning performance. Include the selected settings and airflow symptoms.'),
   item('0301', 'news', 'drive-0', 'Chọn xe', 'Buying guide', 'Chọn xe gia đình từ một tuần đi lại', 'Choose a car around your weekly routine',
