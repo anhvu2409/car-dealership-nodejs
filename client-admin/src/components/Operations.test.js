@@ -23,7 +23,7 @@ function open(role, section) {
 }
 test('sales staff can access the calendar and chat but cannot see other team controls', async () => {
   open('sales', 'staff');
-  expect(await screen.findByRole('heading', { name: 'Lịch lái thử' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Lịch hẹn' })).toBeInTheDocument();
   expect(screen.queryByText('Nhân viên')).toBeNull();
   expect(screen.getByRole('link', { name: 'Tin nhắn' })).toBeInTheDocument();
 });
@@ -50,4 +50,23 @@ test('moderators see the review queue without payment or management tools', asyn
   expect(await screen.findByRole('button', { name: 'Chờ duyệt' })).toBeInTheDocument();
   expect(screen.queryByText('Chờ thu phí')).toBeNull();
   expect(screen.queryByText('Nhân viên')).toBeNull();
+});
+
+test('managers can publish a part with its price and switch to long-form news', async () => {
+  open('manager', 'content');
+  const type = await screen.findByRole('combobox', { name: /^Loại/ });
+  const fill = (input, value) => fireEvent.change(input, { target: { value } });
+  fill(type, 'news');
+  expect(screen.getByLabelText('Nội dung')).toHaveAttribute('maxlength','20000');
+  fill(type, 'part');
+  fill(screen.getByLabelText('Chuyên mục'), 'Ngoại thất');
+  fill(screen.getByLabelText('Tiêu đề'), 'Mâm xe');
+  fill(screen.getByLabelText('Nội dung'), 'Mô tả');
+  fill(screen.getByLabelText('Mã phụ tùng'), 'P100');
+  fill(screen.getByLabelText(/Giá tham khảo/), '100000');
+  fireEvent.click(screen.getByRole('button', { name: 'Đăng mới' }));
+  await waitFor(() => expect(axios).toHaveBeenCalledWith(expect.objectContaining({
+    url:'/api/admin/content', method:'post',
+    data:expect.objectContaining({ kind:'part', sku:'P100', price:'100000', title:'Mâm xe' }),
+  })));
 });

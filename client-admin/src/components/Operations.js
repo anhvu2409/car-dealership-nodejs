@@ -88,10 +88,11 @@ function Calendar() {
         {(r) => (
           <>
             <b>
+              {r.type === 'service' ? tr('Xưởng', 'Workshop') : tr('Lái thử', 'Test drive')} ·{' '}
               {r.preferredDate} · {r.slot || tr('Chưa chọn giờ', 'Time not selected')} · {r.branch}
             </b>
             <p>
-              {r.target?.name} · {r.name} · {r.phone} ·{' '}
+              {r.target?.name} {r.vehicle && ' · ' + r.vehicle} · {r.name} · {r.phone} ·{' '}
               {
                 {
                   new: tr('Mới', 'New'),
@@ -355,13 +356,23 @@ function Vouchers() {
   );
 }
 function Content() {
-  const { data, status, send, submit } = useOps('content');
+  const { data, status, send, submit, busy } = useOps('content');
   const [item, edit] = useState({});
+  const [kind, setKind] = useState('banner');
+  const [filter, setFilter] = useState('');
+  const catalogue = kind === 'part' || kind === 'service';
+  const publication = catalogue || kind === 'news';
+  function choose(row = {}) {
+    edit(row);
+    setKind(row.kind || 'banner');
+  }
   const kinds = {
     banner: 'Banner',
-    news: tr('Tin tức', 'News'),
+    news: tr('Tin tức & bài viết', 'News & articles'),
+    part: tr('Phụ tùng', 'Parts'),
+    service: tr('Sửa chữa & nâng cấp', 'Repairs & upgrades'),
     brand: tr('Logo hãng', 'Brand logo'),
-    branch: tr('Chi nhánh lái thử', 'Test drive branch'),
+    branch: tr('Chi nhánh & xưởng', 'Branch & workshop'),
     contact: tr('Điện thoại, Zalo, Messenger', 'Phone, Zalo, Messenger'),
     fees: tr('Chi phí lăn bánh', 'On-road costs'),
   };
@@ -374,31 +385,56 @@ function Content() {
           'Use the exact brand name for logos. Enter name, address and map link for branches. For on-road costs use the region as title and separate the rate and fixed fee with a comma in the body.',
         )}
       </p>
-      <form key={item._id || 'new'} onSubmit={submit('content', 'post', { id: item._id }, () => edit({}))}>
-        <Field name="kind" label={tr('Loại', 'Type')} options={kinds} value={item.kind} />
+      <form key={item._id || 'new'} onSubmit={submit('content', 'post', { id: item._id }, () => {
+        setFilter(kind);
+        choose();
+      })}>
+        <Field name="kind" label={tr('Loại', 'Type')} value={kind}
+          options={item._id ? { [kind]: kinds[kind] } : kinds}
+          onChange={(e) => setKind(e.target.value)} />
+        {publication && (
+          <Field name="topic" label={tr('Chuyên mục', 'Category')} value={item.topic} maxLength="60"
+            placeholder={kind === 'service' ? tr('Sửa chữa, Nâng cấp…', 'Repair, Upgrades…') : tr('Nhóm nội dung', 'Topic')} />
+        )}
+        {kind === 'part' && (
+          <Field name="sku" label={tr('Mã phụ tùng', 'Part number')} maxLength="60" optional value={item.sku} />
+        )}
+        {catalogue && (
+          <Field name="price" label={tr('Giá tham khảo (₫) · để trống nếu cần báo giá', 'Indicative price (VND) · blank for quote')}
+            type="number" min="1" max="1000000000000" optional value={item.price} />
+        )}
         <Field name="title" label={tr('Tiêu đề', 'Title')} maxLength="120" value={item.title} />
-        <Field
+        {kind === 'brand' && <Field
           name="country"
           label={tr('Quốc gia của hãng', 'Brand country')}
           maxLength="80"
           optional
           value={item.country}
-        />
-        <Field
+        />}
+        {(kind === 'brand' || catalogue) && <Field
           name="models"
-          label={tr('Dòng xe của hãng', 'Models')}
+          label={catalogue ? tr('Dòng xe phù hợp', 'Compatible vehicles') : tr('Dòng xe của hãng', 'Models')}
           maxLength="350"
           optional
           value={item.models}
-        />
+        />}
         <Field
           name="body"
           type="textarea"
-          maxLength="3000"
+          style={kind === 'news' ? { minHeight: 240 } : undefined}
+          maxLength={kind === 'news' ? 20000 : 3000}
           label={tr('Nội dung', 'Body')}
           optional
           value={item.body}
         />
+        {publication && (
+          <details style={{ width: '100%' }}>
+            <summary>{tr('Bản tiếng Anh (tùy chọn)', 'English translation (optional)')}</summary>
+            <Field name="topicEn" label="Category" maxLength="60" optional value={item.topicEn} />
+            <Field name="titleEn" label="Title" maxLength="120" optional value={item.titleEn} />
+            <Field name="bodyEn" type="textarea" label="Body" maxLength={kind === 'news' ? 20000 : 3000} optional value={item.bodyEn} />
+          </details>
+        )}
         <Field
           name="link"
           label={tr('Liên kết HTTPS hoặc đường dẫn nội bộ', 'HTTPS link or internal path')}
@@ -412,21 +448,32 @@ function Content() {
           accept="image/jpeg,image/png,image/webp"
           optional
         />
-        <button>{item._id ? tr('Cập nhật và đăng', 'Update and publish') : tr('Đăng mới', 'Publish')}</button>
+        <button disabled={busy}>{item._id ? tr('Cập nhật và đăng', 'Update and publish') : tr('Đăng mới', 'Publish')}</button>
         {item._id && (
-          <button type="button" onClick={() => edit({})}>
+          <button type="button" onClick={() => choose()}>
             {tr('Hủy chỉnh sửa', 'Cancel edit')}
           </button>
         )}
       </form>
-      <Rows list={data}>
+      <label>
+        {tr('Lọc nội dung', 'Filter content')}
+        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <option value="">{tr('Tất cả', 'All')}</option>
+          {Object.entries(kinds).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </label>
+      <Rows list={data?.filter((row) => !filter || row.kind === filter)}>
         {(r) => (
           <>
             {kinds[r.kind]} · <b>{r.title}</b>
+            {r.topic && ' · ' + r.topic}
+            {r.sku && ' · ' + r.sku}
+            {r.price && ' · ' + amount(r.price)}
+            {!r.visible && <strong> · {tr('Đang ẩn', 'Hidden')}</strong>}
             {r.image && <img src={r.image} alt="" />}
             <button
               onClick={() => {
-                edit(r);
+                choose(r);
                 window.scrollTo(0, 0);
               }}
             >
@@ -442,7 +489,7 @@ function Content() {
   );
 }
 const sections = {
-  calendar: [tr('Lịch lái thử', 'Test drives'), Calendar],
+  calendar: [tr('Lịch hẹn', 'Appointments'), Calendar],
   crm: [tr('Chăm sóc khách', 'Customer care'), CRM],
   chat: [tr('Tin nhắn', 'Messages'), Chat],
   fleet: [tr('Hồ sơ xe và VIN', 'Vehicle records and VINs'), Fleet],

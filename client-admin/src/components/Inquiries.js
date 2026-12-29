@@ -10,6 +10,8 @@ const statuses = {
   closed: tr('Đã đóng', 'Closed'),
 };
 const types = {
+  part: tr('Báo giá phụ tùng', 'Parts quote'),
+  service: tr('Hẹn xưởng', 'Workshop appointment'),
   sell: tr('Bán xe', 'Sell'),
   exchange: tr('Đổi xe', 'Trade in'),
   drive: tr('Lái thử', 'Test drive'),
@@ -20,6 +22,7 @@ const types = {
 export default function Inquiries() {
   const { token } = useContext(MyContext);
   const [filter, setFilter] = useState('');
+  const [type, chooseType] = useState('');
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [version, refresh] = useState(0);
@@ -32,7 +35,7 @@ export default function Inquiries() {
     axios
       .get('/api/admin/inquiries', {
         headers: { 'x-access-token': token },
-        params: { status: filter, page },
+        params: { status: filter, type, page },
         signal: controller.signal,
       })
       .then(({ data }) => {
@@ -44,7 +47,7 @@ export default function Inquiries() {
         if (!controller.signal.aborted) setError(tr('Không tải được yêu cầu.', 'Could not load requests.'));
       });
     return () => controller.abort();
-  }, [filter, page, version, token]);
+  }, [filter, type, page, version, token]);
   async function update(id, status) {
     setBusy(true);
     try {
@@ -62,6 +65,11 @@ export default function Inquiries() {
         <h2 className="me-auto mb-0">
           {tr('Yêu cầu khách hàng', 'Customer requests')} {data && '(' + data.total + ')'}
         </h2>
+        <select className="form-select w-auto" aria-label={tr('Loại yêu cầu', 'Request type')}
+          value={type} onChange={(e) => { chooseType(e.target.value); setPage(1); }}>
+          <option value="">{tr('Mọi yêu cầu', 'All requests')}</option>
+          {Object.entries(types).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
         <select
           aria-label={tr('Trạng thái', 'Status')}
           className="form-select w-auto"
@@ -96,7 +104,7 @@ export default function Inquiries() {
                     <th>{tr('Yêu cầu', 'Request')}</th>
                     <th>{tr('Liên hệ', 'Contact')}</th>
                     <th>{tr('Xe hiện tại', 'Current car')}</th>
-                    <th>{tr('Xe quan tâm', 'Car of interest')}</th>
+                    <th>{tr('Nội dung yêu cầu', 'Request details')}</th>
                     <th>{tr('Ghi chú', 'Notes')}</th>
                     <th>{tr('Xử lý', 'Actions')}</th>
                   </tr>
@@ -115,12 +123,11 @@ export default function Inquiries() {
                         <a href={'tel:' + row.phone}>{row.phone}</a>
                       </td>
                       <td>
-                        {row.vehicle
-                          ? row.vehicle + ' · ' + row.year + ' · ' + row.km.toLocaleString('vi-VN') + ' km'
-                          : '—'}
+                        {[row.vehicle, row.year, row.km != null && row.km.toLocaleString('vi-VN') + ' km']
+                          .filter(Boolean).join(' · ') || '—'}
                       </td>
                       <td>
-                        {row.target?.name || '—'}
+                        {row.target?.name || '—'}{row.quantity && ' × ' + row.quantity}
                         {row.target?.price && (
                           <small className="d-block">{row.target.price.toLocaleString()} ₫</small>
                         )}

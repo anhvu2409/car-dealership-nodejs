@@ -344,20 +344,20 @@ export function Dashboard() {
             </section>
             <section>
               <div className="dash-heading">
-                <h2>{tr('Lịch lái thử sắp tới', 'Upcoming test drives')}</h2>
+                <h2>{tr('Lịch hẹn sắp tới', 'Upcoming appointments')}</h2>
                 <Link to="/admin/ops/calendar">{tr('Mở lịch', 'Calendar')} →</Link>
               </div>
               {data.upcoming?.length ? (
                 data.upcoming.map((r) => (
                   <div className="dash-heading dash-book" key={r._id}>
-                    <b>{r.target?.name}</b>
+                    <b>{r.type === 'service' && tr('Xưởng · ', 'Workshop · ')}{r.target?.name}</b>
                     <span>
                       {r.preferredDate} · {r.slot || '—'} · {r.branch}
                     </span>
                   </div>
                 ))
               ) : (
-                <p>{tr('Chưa có lịch lái thử sắp tới.', 'No upcoming test drives.')}</p>
+                <p>{tr('Chưa có lịch hẹn sắp tới.', 'No upcoming appointments.')}</p>
               )}
               <Link to="/admin/inquiries">{tr('Xử lý yêu cầu', 'Manage inquiries')} →</Link>
             </section>

@@ -38,7 +38,7 @@ const groups = [
     [
       ['customer', tr('Tài khoản', 'Accounts'), 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 6 0 1 1 16 0'],
       ['inquiries', tr('Yêu cầu', 'Inquiries'), 'M4 5h16v14H4zM4 13h5l2 2h2l2-2h5'],
-      ['ops/calendar', tr('Lịch lái thử', 'Test drives'), 'M3 6h18v15H3zM8 3v6m8-6v6M3 11h18M7 15h2m3 0h2'],
+      ['ops/calendar', tr('Lịch hẹn', 'Appointments'), 'M3 6h18v15H3zM8 3v6m8-6v6M3 11h18M7 15h2m3 0h2'],
       ['ops/crm', tr('Chăm sóc khách', 'CRM'), 'M4 5h16v14H4zM8 9h8m-8 4h5'],
       ['ops/chat', tr('Tin nhắn', 'Messages'), 'M3 4h18v13H9l-6 4zM7 9h10m-10 4h6'],
     ],
